@@ -1,5 +1,4 @@
 import React from "react";
-import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -29,12 +28,7 @@ export default function Welcome() {
         themeLabel={theme === "dark" ? "night" : "day"}
       />
 
-      <motion.main
-        className="flex-1 flex flex-col items-center justify-center px-4 py-8 sm:py-12"
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, ease: "easeOut" }}
-      >
+      <main className="page-enter flex-1 flex flex-col items-center justify-center px-4 py-8 sm:py-12">
         <div className="w-full max-w-4xl space-y-6 sm:space-y-8">
           {/* Minimal Hero Card */}
           <section className="relative overflow-hidden bg-white dark:bg-[#0d1526] border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 sm:p-10 shadow-sm">
@@ -150,7 +144,7 @@ export default function Welcome() {
             <span>{t("welcome.footerText")}</span>
           </footer>
         </div>
-      </motion.main>
+      </main>
 
       <MobileBottomNav />
     </div>

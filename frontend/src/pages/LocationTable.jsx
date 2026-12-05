@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from "react";
 import {
   Navigation,
   Bell,
@@ -12,31 +12,17 @@ import {
   CheckCircle2
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { MapContainer, TileLayer, Marker, Popup, Polyline } from "react-leaflet";
-import L from "leaflet";
 import useNetworkStatus from "../hooks/useNetworkStatus";
 import { TIER2_DEMO_STOPS } from "../utils/api_mock";
 
-const busPinIcon = L.divIcon({
-  className: "bus-marker-icon",
-  html: `<div style="width:32px;height:32px;border-radius:9999px;background:#0b1f4d;border:3px solid #ffffff;box-shadow:0 4px 12px rgba(11,31,77,0.45);display:flex;align-items:center;justify-content:center;color:#d7b354;font-weight:800;font-size:12px;">B</div>`,
-  iconSize: [32, 32],
-  iconAnchor: [16, 16],
-});
-
-const stopPinIcon = L.divIcon({
-  className: "stop-marker-icon",
-  html: `<div style="width:14px;height:14px;border-radius:9999px;background:#ffffff;border:3px solid #4a78d8;box-shadow:0 2px 6px rgba(0,0,0,0.25);"></div>`,
-  iconSize: [14, 14],
-  iconAnchor: [7, 7],
-});
+const RouteMapView = lazy(() => import("../components/RouteMapView"));
 
 export default function LocationTable({ trackingData, allRoutes = [], allStops = [], allBuses = [] }) {
   const { t } = useTranslation();
   const { isOnline, dataSaver } = useNetworkStatus();
 
   const [currentStopIndex, setCurrentStopIndex] = useState(1);
-  const [viewMode, setViewMode] = useState("timeline"); // 'timeline' | 'map'
+  const [viewMode, setViewMode] = useState("timeline");
   const [toastMsg, setToastMsg] = useState("");
 
   const [alarms, setAlarms] = useState(() => {
@@ -48,26 +34,31 @@ export default function LocationTable({ trackingData, allRoutes = [], allStops =
   });
 
   const alarmsRef = useRef(alarms);
-  alarmsRef.current = alarms;
+  useEffect(() => {
+    alarmsRef.current = alarms;
+  }, [alarms]);
 
-  const showToast = (msg) => {
+  const showToast = useCallback((msg) => {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(""), 3500);
-  };
+  }, []);
 
-  const triggerNotification = (title, body) => {
-    showToast(`${title}: ${body}`);
-    if (!("Notification" in window)) return;
-    if (Notification.permission === "granted") {
-      navigator.serviceWorker?.ready
-        .then((sw) => {
-          sw.showNotification(title, { body, icon: "/pwa-192x192.png" });
-        })
-        .catch(() => {
-          new Notification(title, { body });
-        });
-    }
-  };
+  const triggerNotification = useCallback(
+    (title, body) => {
+      showToast(`${title}: ${body}`);
+      if (!("Notification" in window)) return;
+      if (Notification.permission === "granted") {
+        navigator.serviceWorker?.ready
+          .then((sw) => {
+            sw.showNotification(title, { body, icon: "/pwa-192x192.png" });
+          })
+          .catch(() => {
+            new Notification(title, { body });
+          });
+      }
+    },
+    [showToast]
+  );
 
   const activeRoute = useMemo(() => {
     if (trackingData.type === "route") return trackingData.data;
@@ -103,20 +94,22 @@ export default function LocationTable({ trackingData, allRoutes = [], allStops =
       return {
         id: sId,
         name: hydrated.name_en || hydrated.name || sRef.name_en || sRef.name || `Stop ${idx + 1}`,
-        scheduled: sRef.scheduled || hydrated.scheduled || `${8 + Math.floor(idx / 2)}:${idx % 2 === 0 ? "00" : "30"} AM`,
+        scheduled:
+          sRef.scheduled ||
+          hydrated.scheduled ||
+          `${8 + Math.floor(idx / 2)}:${idx % 2 === 0 ? "00" : "30"} AM`,
         lat: hydrated.lat ?? sRef.lat,
         lng: hydrated.lng ?? sRef.lng,
       };
     });
   }, [activeRoute, allStops]);
 
-  useEffect(() => {
-    setCurrentStopIndex(Math.min(1, Math.max(0, routeStops.length - 1)));
-  }, [activeRoute?.routeId, routeStops.length]);
+  const safeCurrentIndex = Math.min(currentStopIndex, Math.max(0, routeStops.length - 1));
 
   useEffect(() => {
     if (routeStops.length <= 1) return;
-    let internalIndex = currentStopIndex;
+    let internalIndex = 1;
+    if (internalIndex >= routeStops.length) internalIndex = 0;
     const pollMs = dataSaver ? 9000 : 5500;
 
     const interval = setInterval(() => {
@@ -129,7 +122,10 @@ export default function LocationTable({ trackingData, allRoutes = [], allStops =
         if (a.routeId === currentRouteId && !a.triggered) {
           const stopsAway = a.stopIndex - internalIndex;
           if (stopsAway <= 2 && stopsAway > 0) {
-            triggerNotification("Bus Approaching", `${a.stopName} is ${stopsAway} stop${stopsAway > 1 ? "s" : ""} away.`);
+            triggerNotification(
+              "Bus Approaching",
+              `${a.stopName} is ${stopsAway} stop${stopsAway > 1 ? "s" : ""} away.`
+            );
             modified = true;
             return { ...a, triggered: true };
           } else if (stopsAway <= 0) {
@@ -152,7 +148,7 @@ export default function LocationTable({ trackingData, allRoutes = [], allStops =
     }, pollMs);
 
     return () => clearInterval(interval);
-  }, [routeStops.length, activeRoute, dataSaver, currentStopIndex]);
+  }, [routeStops.length, activeRoute, dataSaver, triggerNotification]);
 
   const toggleAlarm = async (stopId, stopName, targetIndex) => {
     if ("Notification" in window && Notification.permission === "default") {
@@ -194,22 +190,22 @@ export default function LocationTable({ trackingData, allRoutes = [], allStops =
 
   const activeRouteId = activeRoute.routeId || activeRoute._id;
   const globalAlarm = alarms.find((a) => a.routeId === activeRouteId);
-  const activeStopsAway = globalAlarm ? globalAlarm.stopIndex - currentStopIndex : null;
+  const activeStopsAway = globalAlarm ? globalAlarm.stopIndex - safeCurrentIndex : null;
 
   const totalSegments = Math.max(1, routeStops.length - 1);
-  const progressPercentage = Math.min(100, Math.max(0, (currentStopIndex / totalSegments) * 100));
-  const isTerminal = currentStopIndex === totalSegments;
+  const progressPercentage = Math.min(100, Math.max(0, (safeCurrentIndex / totalSegments) * 100));
+  const isTerminal = safeCurrentIndex === totalSegments;
   const currentSpeed = isTerminal ? 0 : activeBus?.speed ? Math.round(activeBus.speed) : 44;
 
   const nextStop = isTerminal
-    ? routeStops[currentStopIndex]
-    : routeStops[currentStopIndex + 1] || routeStops[currentStopIndex];
+    ? routeStops[safeCurrentIndex]
+    : routeStops[safeCurrentIndex + 1] || routeStops[safeCurrentIndex];
   const nextEtaMins = isTerminal ? 0 : 6;
 
   const getDeterministicEtaLabel = (idx) => {
-    if (idx < currentStopIndex) return t("tracking.passed");
-    if (idx === currentStopIndex) return t("tracking.liveNow");
-    const mins = (idx - currentStopIndex) * 6;
+    if (idx < safeCurrentIndex) return t("tracking.passed");
+    if (idx === safeCurrentIndex) return t("tracking.liveNow");
+    const mins = (idx - safeCurrentIndex) * 6;
     return `in ${mins} ${t("tracking.mins")}`;
   };
 
@@ -234,7 +230,7 @@ export default function LocationTable({ trackingData, allRoutes = [], allStops =
   const mapCoords = routeStops
     .filter((s) => typeof s.lat === "number" && typeof s.lng === "number")
     .map((s) => [s.lat, s.lng]);
-  const busStop = routeStops[currentStopIndex];
+  const busStop = routeStops[safeCurrentIndex];
   const busPos =
     typeof busStop?.lat === "number" && typeof busStop?.lng === "number"
       ? [busStop.lat, busStop.lng]
@@ -242,7 +238,6 @@ export default function LocationTable({ trackingData, allRoutes = [], allStops =
 
   return (
     <div className="w-full space-y-4">
-      {/* Non-blocking Toast */}
       {toastMsg && (
         <div className="bg-slate-900 dark:bg-slate-800 text-white rounded-2xl px-4 py-3 flex items-center gap-2.5 text-xs font-medium shadow-lg">
           <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
@@ -250,7 +245,6 @@ export default function LocationTable({ trackingData, allRoutes = [], allStops =
         </div>
       )}
 
-      {/* Active Stop Alert Banner */}
       {globalAlarm && activeStopsAway > 0 && (
         <div className="bg-[#0b1f4d] dark:bg-[#152852] border border-[#d7b354]/40 text-white rounded-2xl p-4 flex items-center justify-between gap-3 shadow-sm">
           <div className="flex items-center gap-3 min-w-0">
@@ -276,7 +270,6 @@ export default function LocationTable({ trackingData, allRoutes = [], allStops =
         </div>
       )}
 
-      {/* Hero Live Summary Card */}
       <section className="bg-white dark:bg-[#0d1526] rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs overflow-hidden">
         <div className="px-5 sm:px-6 pt-5 pb-4 border-b border-slate-100 dark:border-slate-800/80 flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -319,7 +312,6 @@ export default function LocationTable({ trackingData, allRoutes = [], allStops =
         </div>
 
         <div className="p-5 sm:p-6 space-y-5">
-          {/* Next Stop Highlight */}
           <div className="rounded-2xl bg-slate-50 dark:bg-[#081020] border border-slate-200/70 dark:border-slate-800/80 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
@@ -345,7 +337,6 @@ export default function LocationTable({ trackingData, allRoutes = [], allStops =
             )}
           </div>
 
-          {/* Smooth Progress Bar */}
           <div>
             <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">
               <span className="inline-flex items-center gap-1.5 text-[#0b1f4d] dark:text-[#82a7eb] font-semibold tabular-nums">
@@ -353,7 +344,7 @@ export default function LocationTable({ trackingData, allRoutes = [], allStops =
                 {currentSpeed} km/h
               </span>
               <span className="tabular-nums">
-                Stop {currentStopIndex + 1} of {routeStops.length}
+                Stop {safeCurrentIndex + 1} of {routeStops.length}
               </span>
             </div>
             <div className="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
@@ -364,7 +355,6 @@ export default function LocationTable({ trackingData, allRoutes = [], allStops =
             </div>
           </div>
 
-          {/* View Mode Segmented Switch */}
           <div className="flex items-center justify-between gap-3 pt-1">
             <div className="inline-flex bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200/70 dark:border-slate-800">
               <button
@@ -399,7 +389,6 @@ export default function LocationTable({ trackingData, allRoutes = [], allStops =
         </div>
       </section>
 
-      {/* Vertical Transit Timeline OR Compact Map */}
       {viewMode === "map" ? (
         <section className="bg-white dark:bg-[#0d1526] rounded-3xl border border-slate-200/80 dark:border-slate-800/80 overflow-hidden shadow-xs">
           {!isOnline || dataSaver ? (
@@ -420,51 +409,30 @@ export default function LocationTable({ trackingData, allRoutes = [], allStops =
               </button>
             </div>
           ) : (
-            <div className="h-[340px] sm:h-[420px] w-full">
-              <MapContainer
-                center={busPos}
-                zoom={11}
-                style={{ height: "100%", width: "100%" }}
-                scrollWheelZoom={false}
-              >
-                <TileLayer
-                  attribution="&copy; OpenStreetMap"
-                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                />
-                {mapCoords.length > 1 && (
-                  <Polyline positions={mapCoords} color="#4a78d8" weight={4} opacity={0.8} />
-                )}
-                {routeStops.map(
-                  (s, i) =>
-                    typeof s.lat === "number" &&
-                    typeof s.lng === "number" && (
-                      <Marker key={s.id || i} position={[s.lat, s.lng]} icon={stopPinIcon}>
-                        <Popup>
-                          <strong>{s.name}</strong>
-                          <br />
-                          {s.scheduled}
-                        </Popup>
-                      </Marker>
-                    )
-                )}
-                <Marker position={busPos} icon={busPinIcon}>
-                  <Popup>
-                    <strong>{activeBus?.busId || activeRoute.name}</strong>
-                    <br />
-                    {currentSpeed} km/h
-                  </Popup>
-                </Marker>
-              </MapContainer>
-            </div>
+            <Suspense
+              fallback={
+                <div className="h-[340px] sm:h-[420px] flex items-center justify-center text-xs text-slate-400">
+                  Loading map...
+                </div>
+              }
+            >
+              <RouteMapView
+                busPos={busPos}
+                mapCoords={mapCoords}
+                routeStops={routeStops}
+                activeBusLabel={activeBus?.busId || activeRoute.name}
+                currentSpeed={currentSpeed}
+              />
+            </Suspense>
           )}
         </section>
       ) : (
         <section className="bg-white dark:bg-[#0d1526] rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs p-4 sm:p-6">
           <div className="relative">
             {routeStops.map((stop, idx) => {
-              const isPast = idx < currentStopIndex;
-              const isCurrent = idx === currentStopIndex;
-              const isFuture = idx > currentStopIndex;
+              const isPast = idx < safeCurrentIndex;
+              const isCurrent = idx === safeCurrentIndex;
+              const isFuture = idx > safeCurrentIndex;
               const isLast = idx === routeStops.length - 1;
               const hasAlarm = alarms.some(
                 (a) => a.stopId === stop.id && a.routeId === activeRouteId
@@ -477,7 +445,6 @@ export default function LocationTable({ trackingData, allRoutes = [], allStops =
                     !isLast ? "pb-5" : ""
                   }`}
                 >
-                  {/* Vertical Spine */}
                   {!isLast && (
                     <div
                       className={`absolute left-[15px] top-8 bottom-0 w-0.5 ${
@@ -490,7 +457,6 @@ export default function LocationTable({ trackingData, allRoutes = [], allStops =
                     />
                   )}
 
-                  {/* Stop Node Indicator */}
                   <div className="relative z-10 flex flex-col items-center pt-1 shrink-0">
                     {isCurrent ? (
                       <div className="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-md ring-4 ring-emerald-500/20">
@@ -507,7 +473,6 @@ export default function LocationTable({ trackingData, allRoutes = [], allStops =
                     )}
                   </div>
 
-                  {/* Stop Details Card */}
                   <div
                     className={`flex-1 min-w-0 flex items-center justify-between gap-3 p-3.5 rounded-2xl border transition-colors ${
                       isCurrent

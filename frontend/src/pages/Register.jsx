@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AlertCircle, ArrowRight, CheckCircle2 } from "lucide-react";
@@ -64,12 +63,7 @@ export default function Register() {
       />
 
       <main className="flex-1 flex items-center justify-center px-4 py-8">
-        <motion.div
-          className="w-full max-w-[440px]"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, ease: "easeOut" }}
-        >
+        <div className="page-enter w-full max-w-[440px]">
           <section className="bg-white dark:bg-[#0d1526] rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm p-6 sm:p-8">
             <div className="flex flex-col items-center text-center mb-6">
               <SmartBusLogo className="w-14 h-14 rounded-2xl shadow-sm mb-3" />
@@ -220,7 +214,7 @@ export default function Register() {
               </form>
             )}
           </section>
-        </motion.div>
+        </div>
       </main>
 
       <MobileBottomNav />

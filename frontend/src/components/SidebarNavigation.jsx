@@ -31,10 +31,6 @@ export default function SidebarNavigation() {
     return () => window.removeEventListener("smartbus:toggle-sidebar", handleToggle);
   }, []);
 
-  useEffect(() => {
-    setIsOpen(false);
-  }, [location.pathname]);
-
   if (!user) return null;
 
   const menuItems = [
@@ -146,7 +142,10 @@ export default function SidebarNavigation() {
               <button
                 key={item.path}
                 type="button"
-                onClick={() => navigate(item.path)}
+                onClick={() => {
+                  setIsOpen(false);
+                  navigate(item.path);
+                }}
                 className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-colors text-left ${
                   isActive
                     ? "bg-[#0b1f4d] text-white dark:bg-[#4a78d8] dark:text-white shadow-sm"
