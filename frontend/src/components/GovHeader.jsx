@@ -47,19 +47,13 @@ export default function GovHeader({
           <div className={`w-11 h-11 flex items-center justify-center ${!isAuthed ? '-ml-1' : ''}`}>
             <SmartBusLogo className="w-12 h-12 drop-shadow-md transition-transform hover:scale-105 duration-300" />
           </div>
-          <div className="flex flex-col justify-center select-none pt-1">
-            <div className="relative flex items-center text-[#06335e] dark:text-white leading-none">
-              <span className="font-black text-[27px] tracking-tight">smart</span>
-              <div className="relative">
-                <span className="font-medium text-[27px] tracking-tight ml-[1px] opacity-95">Bus</span>
-                <svg className="absolute -left-[12px] bottom-[3px] w-6 h-3.5" viewBox="0 0 24 16" fill="none">
-                  <path d="M 0,0 C 8,14 16,14 20,4" stroke="#00b4d8" strokeWidth="2.5" strokeLinecap="round" />
-                  <circle cx="21" cy="2.5" r="2.5" fill="#00b4d8" filter="drop-shadow(0 0 2px #00b4d8)" />
-                </svg>
-              </div>
+          <div className="flex flex-col justify-center select-none pt-0.5">
+            <div className="flex items-center leading-none">
+              <span className="font-bold text-[26px] tracking-tight text-[#06335e] dark:text-[#f1f5f9]">smart</span>
+              <span className="font-bold text-[26px] tracking-tight text-[#4a78d8] dark:text-[#82a7eb]">Bus</span>
             </div>
-            <div className="text-[7.5px] font-black tracking-[0.2em] text-[#0a3161]/80 dark:text-cyan-400/80 uppercase mt-0.5 text-center w-full flex items-center justify-center gap-1.5">
-              <div className="w-1 h-1 rounded-full bg-[#0a3161] dark:bg-cyan-400 animate-pulse"></div>
+            <div className="text-[7.5px] font-black tracking-[0.2em] text-[#0a3161]/80 dark:text-[#82a7eb]/80 uppercase mt-0.5 text-center w-full flex items-center justify-center gap-1.5">
+              <div className="w-1 h-1 rounded-full bg-[#4a78d8] dark:bg-[#82a7eb] animate-pulse"></div>
               Real-Time Tracking
             </div>
           </div>
