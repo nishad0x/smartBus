@@ -16,6 +16,7 @@ import {
   Zap,
   Shield,
   Bus,
+  Phone,
   X
 } from "lucide-react";
 import SmartBusLogo from "./SmartBusLogo";
@@ -80,16 +81,18 @@ export default function GovHeader({
     }
   };
 
+  const trackTarget = isAuthed && role !== "commuter" ? "/dashboard" : "/track";
+
   const navLinkClass = ({ isActive }) =>
-    `flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+    `flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors no-underline hover:no-underline ${
       isActive
-        ? "bg-[#0b1f4d] text-white dark:bg-[#82a7eb] dark:text-[#060b16] shadow-sm"
-        : "text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800/70"
+        ? "bg-[#0b1f4d] !text-white dark:bg-[#82a7eb] dark:!text-[#060b16] shadow-sm"
+        : "!text-slate-600 hover:!text-slate-900 hover:bg-white/70 dark:!text-slate-300 dark:hover:!text-white dark:hover:bg-slate-800/70"
     }`;
 
   return (
     <header
-      className="sticky top-0 z-50 w-full bg-white/85 dark:bg-[#081020]/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 transition-colors"
+      className="sticky top-0 z-50 w-full bg-white/90 dark:bg-[#081020]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 transition-colors"
       role="banner"
     >
       <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
@@ -107,7 +110,7 @@ export default function GovHeader({
           )}
 
           <Link
-            to={isAuthed ? "/dashboard" : "/welcome"}
+            to={trackTarget}
             className="flex items-center gap-2.5 group focus:outline-none no-underline hover:no-underline"
           >
             <SmartBusLogo className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl shadow-sm transition-transform duration-200 group-hover:scale-105 shrink-0" />
@@ -124,8 +127,8 @@ export default function GovHeader({
         </div>
 
         {/* Desktop Minimal Pill Nav */}
-        <nav className="hidden md:flex items-center gap-1 bg-slate-100/80 dark:bg-slate-900/80 p-1 rounded-full border border-slate-200/70 dark:border-slate-800">
-          <NavLink to={isAuthed ? "/dashboard" : "/login"} className={navLinkClass}>
+        <nav className="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-900/90 p-1 rounded-full border border-slate-200/80 dark:border-slate-800">
+          <NavLink to={trackTarget} className={navLinkClass}>
             <Navigation size={14} />
             <span>{t("nav.track")}</span>
           </NavLink>
@@ -149,7 +152,6 @@ export default function GovHeader({
 
         {/* Right Utility Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Network / Data Saver Pill */}
           {!isOnline ? (
             <span
               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60"
@@ -168,7 +170,7 @@ export default function GovHeader({
             </span>
           ) : null}
 
-          {/* Service Notices */}
+          {/* Service Notices + Helpline */}
           <div className="relative" ref={noticesRef}>
             <button
               type="button"
@@ -198,7 +200,7 @@ export default function GovHeader({
                     <X size={14} />
                   </button>
                 </div>
-                <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-72 overflow-y-auto">
+                <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-64 overflow-y-auto">
                   {PUBLIC_NOTICES.map((n) => (
                     <div key={n.id} className="p-3.5 text-left">
                       <div className="text-xs font-semibold text-slate-900 dark:text-white mb-1">
@@ -210,11 +212,23 @@ export default function GovHeader({
                     </div>
                   ))}
                 </div>
+                <div className="px-4 py-2.5 bg-slate-50 dark:bg-[#081020] border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                  <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    Transit Support
+                  </span>
+                  <a
+                    href="tel:1073"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0b1f4d] dark:text-[#82a7eb] hover:underline"
+                  >
+                    <Phone size={12} />
+                    <span>{t("app.helpline")}: 1073</span>
+                  </a>
+                </div>
               </div>
             )}
           </div>
 
-          {/* Tap-Friendly Language Dropdown */}
+          {/* Language Dropdown */}
           <div className="relative" ref={langRef}>
             <button
               type="button"

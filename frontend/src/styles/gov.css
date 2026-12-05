@@ -53,27 +53,29 @@
   --shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.65);
 }
 
-*{ box-sizing: border-box; }
-html, body, #root{ height: 100%; width: 100%; }
-body{
-  margin: 0;
-  font-family: var(--font);
-  background: var(--bg);
-  color: var(--text);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  overflow-x: hidden; /* ✅ avoid horizontal cut-off */
-}
+@layer base {
+  *{ box-sizing: border-box; }
+  html, body, #root{ height: 100%; width: 100%; }
+  body{
+    margin: 0;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
 
-#root{
-  max-width: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
+  #root{
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
 
-a{ color: var(--primary); text-decoration: none; }
-a:hover{ text-decoration: underline; }
+  a{ color: inherit; text-decoration: none; }
+  a:hover{ text-decoration: none; }
+}
 
 /* Smooth UI transitions (kept targeted to avoid layout thrash on mobile) */
 .gov-shell, .card, .btn, .input, .select{

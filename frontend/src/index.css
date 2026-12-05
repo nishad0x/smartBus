@@ -22,18 +22,10 @@ body {
   overscroll-behavior-y: contain;
 }
 
-/* Safe area bottom padding helper for mobile bottom nav */
 .pb-safe {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
-/* Tabular numbers for crisp ETA & clock alignment */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
-}
-
-/* Custom Cursor Overrides */
-.custom-cursor-active,
-.custom-cursor-active * {
-  cursor: none !important;
 }

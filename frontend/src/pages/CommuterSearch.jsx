@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
+import { useLocation } from "react-router-dom";
 import {
   Search,
   Clock,
@@ -10,7 +11,9 @@ import {
   Bus,
   Route as RouteIcon,
   X,
-  AlertCircle
+  AlertCircle,
+  Star,
+  Users
 } from "lucide-react";
 import GovHeader from "../components/GovHeader";
 import useTheme from "../hooks/useTheme";
@@ -23,6 +26,8 @@ import {
 } from "../utils/api_mock";
 import LocationTable from "./LocationTable";
 import { useTranslation } from "react-i18next";
+
+const FAVORITES_KEY = "smartbus_favorites_v1";
 
 const fuzzyMatch = (str, pattern) => {
   if (!pattern || !str) return false;
@@ -59,17 +64,37 @@ function buildFallbackData() {
   return { routesData: routesWithStops, flatStops, busesData: TIER2_DEMO_BUSES };
 }
 
+function getOccupancyColor(occ) {
+  if (occ === "Crowded" || occ === "High") {
+    return "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300";
+  }
+  if (occ === "Filling Fast" || occ === "Medium") {
+    return "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300";
+  }
+  return "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300";
+}
+
 export default function CommuterSearch({ user, role }) {
   const { theme, toggleTheme } = useTheme();
-  const { isOnline, dataSaver } = useNetworkStatus();
+  const { isOnline } = useNetworkStatus();
   const { t } = useTranslation();
+  const location = useLocation();
 
   const [query, setQuery] = useState("");
+  const [routeFilter, setRouteFilter] = useState("all"); // 'all' | 'city' | 'intercity'
   const [routes, setRoutes] = useState([]);
   const [stops, setStops] = useState([]);
   const [buses, setBuses] = useState([]);
   const [recentSearches, setRecentSearches] = useState([]);
+  const [favorites, setFavorites] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(FAVORITES_KEY)) || [];
+    } catch {
+      return [];
+    }
+  });
   const [activeTracking, setActiveTracking] = useState(null);
+  const [selectedStopBoard, setSelectedStopBoard] = useState(null);
   const [loadingData, setLoadingData] = useState(true);
 
   const [usingCache, setUsingCache] = useState(!navigator.onLine);
@@ -135,19 +160,20 @@ export default function CommuterSearch({ user, role }) {
         const rawRoutes = Array.isArray(rRes?.data || rRes) ? (rRes?.data || rRes) : [];
         const rawBuses = Array.isArray(bRes?.data || bRes) ? (bRes?.data || bRes) : [];
 
-        // Hydrate stops per route if not embedded on the route object
         const hydratedRoutes = await Promise.all(
           rawRoutes.map(async (r) => {
-            if (Array.isArray(r.stops) && r.stops.length > 0) return r;
+            const metaFallback = TIER2_DEMO_ROUTES.find((d) => d.routeId === r.routeId) || {};
+            const enrichedRoute = { ...metaFallback, ...r };
+            if (Array.isArray(r.stops) && r.stops.length > 0) return enrichedRoute;
             try {
               const sRes = await getStops(r.routeId || r._id);
               const stopsArr = Array.isArray(sRes?.data || sRes) ? (sRes?.data || sRes) : [];
               return {
-                ...r,
+                ...enrichedRoute,
                 stops: stopsArr.length > 0 ? stopsArr : (TIER2_DEMO_STOPS[r.routeId] || []),
               };
             } catch {
-              return { ...r, stops: TIER2_DEMO_STOPS[r.routeId] || [] };
+              return { ...enrichedRoute, stops: TIER2_DEMO_STOPS[r.routeId] || [] };
             }
           })
         );
@@ -159,13 +185,17 @@ export default function CommuterSearch({ user, role }) {
         finalRoutes.forEach((r) => {
           (r.stops || []).forEach((sRef) => {
             const stopObj = sRef.stopId && typeof sRef.stopId === "object" ? sRef.stopId : sRef;
-            const key = stopObj.stopId || stopObj._id || stopObj.name_en || stopObj.name;
-            if (key && (stopObj.name_en || stopObj.name)) {
+            const name = stopObj.name_en || stopObj.name;
+            const key = name ? name.toLowerCase() : (stopObj.stopId || stopObj._id);
+            if (key && name) {
+              const prev = allStopsMap.get(key);
+              const routeIds = prev ? Array.from(new Set([...prev.routeIds, r.routeId])) : [r.routeId];
               allStopsMap.set(key, {
                 ...stopObj,
                 _id: stopObj._id || stopObj.stopId || key,
-                name: stopObj.name_en || stopObj.name,
+                name,
                 routeId: stopObj.routeId || r.routeId,
+                routeIds,
               });
             }
           });
@@ -190,7 +220,7 @@ export default function CommuterSearch({ user, role }) {
             })
           );
         } catch {
-          // ignore storage errors
+          // ignore
         }
       } catch (err) {
         console.warn("Network fetch failed, using cached/demo data", err);
@@ -214,6 +244,49 @@ export default function CommuterSearch({ user, role }) {
     };
   }, []);
 
+  // Support deep linking from Timetable (?route=CHD-LDH)
+  useEffect(() => {
+    if (routes.length === 0) return;
+    const params = new URLSearchParams(location.search);
+    const routeParam = params.get("route");
+    if (routeParam) {
+      const match = routes.find(
+        (r) =>
+          (r.routeId || "").toLowerCase() === routeParam.toLowerCase() ||
+          fuzzyMatch(r.name, routeParam)
+      );
+      if (match) {
+        setActiveTracking({
+          type: "route",
+          title: match.name,
+          subtitle: `${match.routeId} · ${match.agency || "Transit"}`,
+          data: match,
+          id: match.routeId || match._id,
+        });
+      }
+    }
+  }, [location.search, routes]);
+
+  const toggleFavorite = useCallback((favItem) => {
+    setFavorites((prev) => {
+      const exists = prev.some((f) => f.id === favItem.id);
+      const next = exists
+        ? prev.filter((f) => f.id !== favItem.id)
+        : [favItem, ...prev].slice(0, 6);
+      try {
+        localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
+  const isFavorite = useCallback(
+    (id) => favorites.some((f) => f.id === id),
+    [favorites]
+  );
+
   const saveRecentSearch = (item) => {
     const newRecent = [item, ...recentSearches.filter((i) => i.id !== item.id)].slice(0, 4);
     setRecentSearches(newRecent);
@@ -227,6 +300,17 @@ export default function CommuterSearch({ user, role }) {
   const showFeedback = (msg) => {
     setFeedbackMsg(msg);
     setTimeout(() => setFeedbackMsg(""), 4000);
+  };
+
+  const handleSelect = (item) => {
+    saveRecentSearch(item);
+    if (item.type === "stop") {
+      setSelectedStopBoard(item.data);
+      setActiveTracking(null);
+      return;
+    }
+    setSelectedStopBoard(null);
+    setActiveTracking(item);
   };
 
   const handleNearbySearch = () => {
@@ -253,41 +337,21 @@ export default function CommuterSearch({ user, role }) {
         });
 
         if (closestStop) {
-          const nearbyRoute = routes.find(
-            (r) =>
-              r.routeId === closestStop.routeId ||
-              (r.stops || []).some((st) => {
-                const refId = st.stopId?._id || st.stopId || st._id;
-                return refId === closestStop._id || refId === closestStop.stopId;
-              })
-          );
-
-          if (nearbyRoute) {
-            handleSelect({
-              type: "route",
-              title: nearbyRoute.name,
-              subtitle: `Nearest stop: ${closestStop.name_en || closestStop.name} (${minDistance.toFixed(1)} km away)`,
-              data: nearbyRoute,
-              id: nearbyRoute.routeId || nearbyRoute._id,
-            });
-          } else {
-            showFeedback(`Closest stop is ${closestStop.name_en || closestStop.name}, no active route linked yet.`);
-          }
+          setSelectedStopBoard({
+            ...closestStop,
+            distanceKm: minDistance.toFixed(1),
+          });
+          setActiveTracking(null);
         } else {
           showFeedback("No nearby bus stands with GPS coordinates found.");
         }
       },
       () => {
         setIsSearchingNearby(false);
-        showFeedback("Location permission denied. Enable GPS or search your town above.");
+        showFeedback("Location permission denied. Search your bus stand above.");
       },
       { timeout: 8000 }
     );
-  };
-
-  const handleSelect = (item) => {
-    saveRecentSearch(item);
-    setActiveTracking(item);
   };
 
   const searchResults = useMemo(() => {
@@ -297,14 +361,14 @@ export default function CommuterSearch({ user, role }) {
       .filter((r) => fuzzyMatch(r.name, query) || fuzzyMatch(r.routeId, query) || fuzzyMatch(r.agency, query))
       .map((r) => {
         const stopCount = r.stops?.length || 0;
-        const activeBus = buses.find((b) => b.routeId === r.routeId || b.routeId === r._id);
+        const activeBuses = buses.filter((b) => b.routeId === r.routeId || b.routeId === r._id);
         return {
           type: "route",
           title: r.name,
-          subtitle: `${r.routeId || "Route"} · ${stopCount} stops${activeBus ? ` · ${activeBus.busId} live` : ""}`,
+          subtitle: `${r.routeId} · ${stopCount} stops${r.fareRange ? ` · ${r.fareRange}` : ""}`,
           data: r,
           id: r.routeId || r._id,
-          isLive: Boolean(activeBus),
+          isLive: activeBuses.length > 0,
         };
       });
 
@@ -319,7 +383,7 @@ export default function CommuterSearch({ user, role }) {
         return {
           type: "bus",
           title: b.busId,
-          subtitle: `${route ? route.name : "Active Route"} · ${b.busStatus || "On Route"}`,
+          subtitle: `${route ? route.name : "Active Route"} · ${b.occupancy || "On Route"}`,
           data: b,
           id: b.busId,
           isLive: true,
@@ -328,24 +392,65 @@ export default function CommuterSearch({ user, role }) {
 
     const matchedStops = stops
       .filter((s) => fuzzyMatch(s.name_en || s.name, query))
-      .map((s) => {
-        const parentRoute = routes.find(
-          (r) =>
-            r.routeId === s.routeId ||
-            (r.stops || []).some((st) => (st.stopId || st._id) === (s.stopId || s._id))
-        );
-        return {
-          type: "stop",
-          title: s.name_en || s.name,
-          subtitle: parentRoute ? `Stop on ${parentRoute.name}` : "Bus Stop",
-          data: parentRoute || s,
-          id: s.stopId || s._id,
-          isLive: Boolean(parentRoute),
-        };
-      });
+      .map((s) => ({
+        type: "stop",
+        title: s.name_en || s.name,
+        subtitle: `Bus Stand · ${(s.routeIds?.length || 1)} route${(s.routeIds?.length || 1) > 1 ? "s" : ""}`,
+        data: s,
+        id: s.stopId || s._id || s.name,
+        isLive: true,
+      }));
 
-    return [...matchedRoutes, ...matchedBuses, ...matchedStops].slice(0, 10);
+    return [...matchedStops, ...matchedRoutes, ...matchedBuses].slice(0, 12);
   }, [query, routes, buses, stops]);
+
+  const stopBoardDepartures = useMemo(() => {
+    if (!selectedStopBoard) return [];
+    const targetName = (selectedStopBoard.name_en || selectedStopBoard.name || "").toLowerCase();
+    const matchingRoutes = routes.filter((r) =>
+      (r.stops || []).some((s) => (s.name_en || s.name || "").toLowerCase() === targetName)
+    );
+
+    const list = [];
+    matchingRoutes.forEach((r) => {
+      const stopIdx = (r.stops || []).findIndex(
+        (s) => (s.name_en || s.name || "").toLowerCase() === targetName
+      );
+      const routeBuses = buses.filter((b) => b.routeId === r.routeId || b.routeId === r._id);
+      if (routeBuses.length > 0) {
+        routeBuses.forEach((b, idx) => {
+          const busStopIdx = typeof b.stopIndex === "number" ? b.stopIndex : 1;
+          const stopsAway = Math.abs(stopIdx - busStopIdx);
+          const etaMins = Math.max(2, stopsAway * 5 + idx * 3);
+          list.push({
+            bus: b,
+            route: r,
+            etaMins,
+            occupancy: b.occupancy || "Seats Available",
+          });
+        });
+      } else {
+        list.push({
+          bus: { busId: `${r.routeId}-1`, routeId: r.routeId, occupancy: "Scheduled" },
+          route: r,
+          etaMins: 14,
+          occupancy: "Scheduled",
+        });
+      }
+    });
+
+    return list.sort((a, b) => a.etaMins - b.etaMins);
+  }, [selectedStopBoard, routes, buses]);
+
+  const filteredRoutes = useMemo(() => {
+    if (routeFilter === "city") {
+      return routes.filter((r) => (r.routeId || "").startsWith("CITY") || (r.busType || "").toLowerCase().includes("city") || (r.busType || "").toLowerCase().includes("mini"));
+    }
+    if (routeFilter === "intercity") {
+      return routes.filter((r) => !(r.routeId || "").startsWith("CITY") && !(r.busType || "").toLowerCase().includes("city"));
+    }
+    return routes;
+  }, [routes, routeFilter]);
 
   if (activeTracking) {
     return (
@@ -366,7 +471,7 @@ export default function CommuterSearch({ user, role }) {
               <span>{t("tracking.returnSearch")}</span>
             </button>
 
-            {(!isOnline || dataSaver) && (
+            {!isOnline && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60">
                 <WifiOff size={12} />
                 <span>{t("tracking.offlineWarning")}</span>
@@ -379,6 +484,8 @@ export default function CommuterSearch({ user, role }) {
             allRoutes={routes}
             allStops={stops}
             allBuses={buses}
+            isFavorite={isFavorite}
+            onToggleFavorite={toggleFavorite}
           />
         </main>
       </div>
@@ -393,8 +500,7 @@ export default function CommuterSearch({ user, role }) {
       />
 
       <main className="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-6">
-        {/* Offline Banner */}
-        {(!isOnline || usingCache) && lastSyncTime && !isOnline && (
+        {!isOnline && usingCache && lastSyncTime && (
           <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-2xl px-4 py-3.5 flex items-start gap-3">
             <WifiOff size={18} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div>
@@ -408,7 +514,6 @@ export default function CommuterSearch({ user, role }) {
           </div>
         )}
 
-        {/* Inline Feedback Toast */}
         {feedbackMsg && (
           <div className="bg-slate-900 dark:bg-slate-800 text-white rounded-2xl px-4 py-3 flex items-center gap-2.5 text-xs font-medium shadow-lg">
             <AlertCircle size={16} className="text-amber-400 shrink-0" />
@@ -416,7 +521,7 @@ export default function CommuterSearch({ user, role }) {
           </div>
         )}
 
-        {/* Minimal Search Hero */}
+        {/* Search Hero */}
         <section className="bg-white dark:bg-[#0d1526] rounded-3xl border border-slate-200/80 dark:border-slate-800/80 p-5 sm:p-7 shadow-xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -449,7 +554,10 @@ export default function CommuterSearch({ user, role }) {
               className="w-full h-12 sm:h-13 pl-11 pr-11 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#081020] text-base sm:text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:border-[#4a78d8] focus:ring-2 focus:ring-[#4a78d8]/20 transition-all placeholder:text-slate-400"
               placeholder={t("search.placeholder")}
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                if (e.target.value.trim()) setSelectedStopBoard(null);
+              }}
             />
             {query && (
               <button
@@ -464,7 +572,110 @@ export default function CommuterSearch({ user, role }) {
           </div>
         </section>
 
-        {/* Search Results OR Recent + Popular Routes */}
+        {/* Stop Departure Board (Next Buses at This Bus Stand) */}
+        {selectedStopBoard && (
+          <section className="bg-white dark:bg-[#0d1526] rounded-3xl border border-slate-200/80 dark:border-slate-800/80 p-5 sm:p-6 shadow-xs space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#4a78d8] dark:text-[#82a7eb] uppercase tracking-wider">
+                  <MapPin size={12} />
+                  <span>Bus Stand Departures</span>
+                  {selectedStopBoard.distanceKm && (
+                    <span>· {selectedStopBoard.distanceKm} km away</span>
+                  )}
+                </div>
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white mt-0.5 m-0">
+                  {selectedStopBoard.name_en || selectedStopBoard.name}
+                </h2>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    toggleFavorite({
+                      type: "stop",
+                      id: selectedStopBoard.stopId || selectedStopBoard._id || selectedStopBoard.name,
+                      title: selectedStopBoard.name_en || selectedStopBoard.name,
+                      subtitle: "Pinned Bus Stand",
+                      data: selectedStopBoard,
+                    })
+                  }
+                  className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-amber-500 transition-colors"
+                  aria-label="Pin bus stand"
+                >
+                  <Star
+                    size={16}
+                    className={
+                      isFavorite(selectedStopBoard.stopId || selectedStopBoard._id || selectedStopBoard.name)
+                        ? "fill-amber-400 text-amber-400"
+                        : ""
+                    }
+                  />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedStopBoard(null)}
+                  className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                  aria-label="Close stop board"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            </div>
+
+            {stopBoardDepartures.length > 0 ? (
+              <div className="space-y-2.5">
+                {stopBoardDepartures.map((dep, idx) => (
+                  <button
+                    key={`${dep.bus.busId}-${idx}`}
+                    type="button"
+                    onClick={() =>
+                      handleSelect({
+                        type: "route",
+                        title: dep.route.name,
+                        subtitle: `${dep.route.routeId} · ${dep.route.agency || "Transit"}`,
+                        data: dep.route,
+                        id: dep.route.routeId || dep.route._id,
+                      })
+                    }
+                    className="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-[#081020] border border-slate-200/70 dark:border-slate-800 hover:border-[#4a78d8] transition-colors text-left"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                          {dep.bus.busId}
+                        </span>
+                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${getOccupancyColor(dep.occupancy)}`}>
+                          <Users size={10} />
+                          {dep.occupancy}
+                        </span>
+                      </div>
+                      <div className="font-semibold text-sm text-slate-900 dark:text-white mt-1 truncate">
+                        {dep.route.name}
+                      </div>
+                    </div>
+
+                    <div className="text-right shrink-0">
+                      <div className="text-base font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                        {dep.etaMins} min
+                      </div>
+                      <div className="text-[11px] text-slate-400">
+                        {dep.route.fareRange || "Track live"}
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="text-xs text-slate-500 py-4 text-center">
+                No upcoming buses matched for this stop right now.
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* Search Results OR Favorites + Recent + Routes */}
         {query.trim() ? (
           <section className="space-y-2.5">
             <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 px-1">
@@ -521,6 +732,50 @@ export default function CommuterSearch({ user, role }) {
           </section>
         ) : (
           <div className="space-y-6">
+            {/* Pinned Favorites (1-Tap Daily Commute) */}
+            {favorites.length > 0 && (
+              <section className="space-y-2.5">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 px-1 flex items-center gap-1.5">
+                  <Star size={12} className="fill-amber-400 text-amber-400" />
+                  <span>Pinned Routes & Stops</span>
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {favorites.map((fav) => (
+                    <div
+                      key={`fav-${fav.id}`}
+                      className="flex items-center justify-between gap-2 p-3.5 rounded-2xl bg-white dark:bg-[#0d1526] border border-amber-200/80 dark:border-amber-800/40 shadow-2xs"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handleSelect(fav)}
+                        className="flex items-center gap-3 min-w-0 flex-1 text-left"
+                      >
+                        <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                          {fav.type === "stop" ? <MapPin size={16} /> : <RouteIcon size={16} />}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-semibold text-sm text-slate-900 dark:text-white truncate">
+                            {fav.title}
+                          </div>
+                          <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                            {fav.subtitle}
+                          </div>
+                        </div>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleFavorite(fav)}
+                        className="p-2 text-amber-400 hover:text-slate-400 transition-colors"
+                        aria-label="Unpin"
+                      >
+                        <Star size={15} className="fill-current" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
             {/* Recent Searches */}
             {recentSearches.length > 0 && (
               <section className="space-y-2.5">
@@ -555,53 +810,84 @@ export default function CommuterSearch({ user, role }) {
               </section>
             )}
 
-            {/* Popular Town & Intercity Routes */}
-            <section className="space-y-2.5">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 px-1">
-                {t("search.popularRoutes")}
-              </h2>
+            {/* City & Intercity Routes */}
+            <section className="space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 m-0">
+                  {t("search.popularRoutes")}
+                </h2>
+
+                <div className="inline-flex bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200/70 dark:border-slate-800 self-start">
+                  {[
+                    { id: "all", label: "All" },
+                    { id: "city", label: "City Shuttles" },
+                    { id: "intercity", label: "Intercity" }
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setRouteFilter(tab.id)}
+                      className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                        routeFilter === tab.id
+                          ? "bg-white dark:bg-[#152036] text-[#0b1f4d] dark:text-[#82a7eb] shadow-2xs"
+                          : "text-slate-500 dark:text-slate-400"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
               {loadingData ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {[1, 2, 3, 4].map((n) => (
                     <div
                       key={n}
-                      className="h-20 rounded-2xl bg-white dark:bg-[#0d1526] border border-slate-200/80 dark:border-slate-800/80 p-4 animate-pulse"
+                      className="h-24 rounded-2xl bg-white dark:bg-[#0d1526] border border-slate-200/80 dark:border-slate-800/80 p-4 animate-pulse"
                     >
                       <div className="h-4 w-2/3 bg-slate-200 dark:bg-slate-800 rounded mb-2" />
                       <div className="h-3 w-1/2 bg-slate-100 dark:bg-slate-800/60 rounded" />
                     </div>
                   ))}
                 </div>
-              ) : routes.length > 0 ? (
+              ) : filteredRoutes.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-                  {routes.map((r) => {
-                    const liveBus = buses.find((b) => b.routeId === r.routeId || b.routeId === r._id);
+                  {filteredRoutes.map((r) => {
+                    const liveRouteBuses = buses.filter((b) => b.routeId === r.routeId || b.routeId === r._id);
                     const stopCount = r.stops?.length || 0;
+                    const favId = r.routeId || r._id;
+                    const favObj = {
+                      type: "route",
+                      title: r.name,
+                      subtitle: `${r.routeId} · ${r.agency || "Transit"}`,
+                      data: r,
+                      id: favId,
+                    };
+
                     return (
-                      <button
-                        key={r.routeId || r._id}
-                        type="button"
-                        onClick={() =>
-                          handleSelect({
-                            type: "route",
-                            title: r.name,
-                            subtitle: `${r.routeId || "Route"} · ${r.agency || "Public Transit"}`,
-                            data: r,
-                            id: r.routeId || r._id,
-                          })
-                        }
-                        className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-white dark:bg-[#0d1526] border border-slate-200/80 dark:border-slate-800/80 hover:border-[#4a78d8]/60 dark:hover:border-[#82a7eb]/50 transition-all text-left group shadow-2xs"
+                      <div
+                        key={favId}
+                        className="flex items-center justify-between gap-2 p-4 rounded-2xl bg-white dark:bg-[#0d1526] border border-slate-200/80 dark:border-slate-800/80 hover:border-[#4a78d8]/60 dark:hover:border-[#82a7eb]/50 transition-all shadow-2xs"
                       >
-                        <div className="min-w-0">
+                        <button
+                          type="button"
+                          onClick={() => handleSelect(favObj)}
+                          className="min-w-0 flex-1 text-left"
+                        >
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-600 dark:text-slate-300">
                               {r.routeId}
                             </span>
-                            {liveBus && (
+                            {r.busType && (
+                              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                                {r.busType}
+                              </span>
+                            )}
+                            {liveRouteBuses.length > 0 && (
                               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                                {liveBus.busId}
+                                {liveRouteBuses.length} live
                               </span>
                             )}
                           </div>
@@ -609,14 +895,24 @@ export default function CommuterSearch({ user, role }) {
                             {r.name}
                           </div>
                           <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                            {r.agency || "Transit Service"} {stopCount > 0 ? `· ${stopCount} stops` : ""}
+                            {r.fareRange || r.agency || "Transit"}
+                            {r.frequency ? ` · ${r.frequency}` : ""}
+                            {stopCount > 0 ? ` · ${stopCount} stops` : ""}
                           </div>
-                        </div>
-                        <ChevronRight
-                          size={18}
-                          className="text-slate-400 group-hover:text-[#4a78d8] dark:group-hover:text-[#82a7eb] group-hover:translate-x-0.5 transition-all shrink-0"
-                        />
-                      </button>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => toggleFavorite(favObj)}
+                          className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-300 hover:text-amber-400 dark:text-slate-600 dark:hover:text-amber-400 transition-colors shrink-0"
+                          aria-label={`Pin ${r.name}`}
+                        >
+                          <Star
+                            size={16}
+                            className={isFavorite(favId) ? "fill-amber-400 text-amber-400" : ""}
+                          />
+                        </button>
+                      </div>
                     );
                   })}
                 </div>

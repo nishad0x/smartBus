@@ -1,18 +1,74 @@
 export const TIER2_DEMO_ROUTES = [
-  { routeId: "CHD-LDH", name: "Chandigarh ↔ Ludhiana Express", agency: "Punjab Roadways", isActive: true },
-  { routeId: "PTL-CHD", name: "Patiala ↔ Chandigarh (Via Rajpura)", agency: "PRTC", isActive: true },
-  { routeId: "LDH-JAL", name: "Ludhiana ↔ Jalandhar Corridor", agency: "PUNBUS", isActive: true },
-  { routeId: "AMB-KNL", name: "Ambala ↔ Karnal Highway", agency: "Haryana Roadways", isActive: true },
-  { routeId: "BTI-PTL", name: "Bathinda ↔ Patiala (Via Sangrur)", agency: "PRTC", isActive: true }
+  {
+    routeId: "CITY-1",
+    name: "Bus Stand ↔ Railway Station Loop",
+    agency: "City Mini-Bus",
+    busType: "City Shuttle",
+    fareRange: "₹10 – ₹20",
+    frequency: "Every 15 min",
+    isActive: true
+  },
+  {
+    routeId: "CITY-2",
+    name: "University ↔ Civil Hospital ↔ Market",
+    agency: "City Shuttle",
+    busType: "Electric Mini",
+    fareRange: "₹15 – ₹25",
+    frequency: "Every 20 min",
+    isActive: true
+  },
+  {
+    routeId: "PTL-CHD",
+    name: "Patiala ↔ Chandigarh (Via Rajpura)",
+    agency: "PRTC",
+    busType: "Express",
+    fareRange: "₹45 – ₹95",
+    frequency: "Every 25 min",
+    isActive: true
+  },
+  {
+    routeId: "CHD-LDH",
+    name: "Chandigarh ↔ Ludhiana (Via Kharar)",
+    agency: "Punjab Roadways",
+    busType: "Express",
+    fareRange: "₹50 – ₹130",
+    frequency: "Every 20 min",
+    isActive: true
+  },
+  {
+    routeId: "LDH-JAL",
+    name: "Ludhiana ↔ Jalandhar (Via Phagwara)",
+    agency: "PUNBUS",
+    busType: "Ordinary",
+    fareRange: "₹35 – ₹85",
+    frequency: "Every 25 min",
+    isActive: true
+  },
+  {
+    routeId: "AMB-KNL",
+    name: "Ambala ↔ Karnal (Via Kurukshetra)",
+    agency: "Haryana Roadways",
+    busType: "Deluxe",
+    fareRange: "₹40 – ₹90",
+    frequency: "Every 30 min",
+    isActive: true
+  }
 ];
 
 export const TIER2_DEMO_STOPS = {
-  "CHD-LDH": [
-    { stopId: "S-100", routeId: "CHD-LDH", name_en: "Sector 43 ISBT Chandigarh", lat: 30.7242, lng: 76.7570, sequence: 1, scheduled: "08:00 AM" },
-    { stopId: "S-101", routeId: "CHD-LDH", name_en: "Kharar Bus Stand", lat: 30.7463, lng: 76.6469, sequence: 2, scheduled: "08:25 AM" },
-    { stopId: "S-102", routeId: "CHD-LDH", name_en: "Morinda Chowk", lat: 30.7909, lng: 76.4981, sequence: 3, scheduled: "08:50 AM" },
-    { stopId: "S-103", routeId: "CHD-LDH", name_en: "Samrala Bus Stand", lat: 30.8364, lng: 76.1912, sequence: 4, scheduled: "09:25 AM" },
-    { stopId: "S-104", routeId: "CHD-LDH", name_en: "Ludhiana ISBT", lat: 30.9009, lng: 75.8572, sequence: 5, scheduled: "10:10 AM" }
+  "CITY-1": [
+    { stopId: "C1-1", routeId: "CITY-1", name_en: "Main Bus Stand", lat: 30.3398, lng: 76.3869, sequence: 1, scheduled: "08:00 AM" },
+    { stopId: "C1-2", routeId: "CITY-1", name_en: "Fountain Chowk", lat: 30.3422, lng: 76.3921, sequence: 2, scheduled: "08:08 AM" },
+    { stopId: "C1-3", routeId: "CITY-1", name_en: "Civil Hospital", lat: 30.3456, lng: 76.4012, sequence: 3, scheduled: "08:16 AM" },
+    { stopId: "C1-4", routeId: "CITY-1", name_en: "Model Town Market", lat: 30.3490, lng: 76.4085, sequence: 4, scheduled: "08:24 AM" },
+    { stopId: "C1-5", routeId: "CITY-1", name_en: "Railway Station", lat: 30.3338, lng: 76.4142, sequence: 5, scheduled: "08:32 AM" }
+  ],
+  "CITY-2": [
+    { stopId: "C2-1", routeId: "CITY-2", name_en: "University Gate", lat: 30.3592, lng: 76.4472, sequence: 1, scheduled: "08:15 AM" },
+    { stopId: "C2-2", routeId: "CITY-2", name_en: "Urban Estate Phase 2", lat: 30.3515, lng: 76.4280, sequence: 2, scheduled: "08:25 AM" },
+    { stopId: "C2-3", routeId: "CITY-2", name_en: "Main Bus Stand", lat: 30.3398, lng: 76.3869, sequence: 3, scheduled: "08:38 AM" },
+    { stopId: "C2-4", routeId: "CITY-2", name_en: "Grain Market (Mandi)", lat: 30.3285, lng: 76.3740, sequence: 4, scheduled: "08:48 AM" },
+    { stopId: "C2-5", routeId: "CITY-2", name_en: "Industrial Focal Point", lat: 30.3195, lng: 76.3588, sequence: 5, scheduled: "09:00 AM" }
   ],
   "PTL-CHD": [
     { stopId: "S-200", routeId: "PTL-CHD", name_en: "Patiala Bus Stand", lat: 30.3398, lng: 76.3869, sequence: 1, scheduled: "07:30 AM" },
@@ -20,6 +76,13 @@ export const TIER2_DEMO_STOPS = {
     { stopId: "S-202", routeId: "PTL-CHD", name_en: "Banur Gate", lat: 30.5542, lng: 76.7186, sequence: 3, scheduled: "08:25 AM" },
     { stopId: "S-203", routeId: "PTL-CHD", name_en: "Zirakpur Flyover", lat: 30.6425, lng: 76.8173, sequence: 4, scheduled: "08:45 AM" },
     { stopId: "S-204", routeId: "PTL-CHD", name_en: "Sector 43 ISBT Chandigarh", lat: 30.7242, lng: 76.7570, sequence: 5, scheduled: "09:10 AM" }
+  ],
+  "CHD-LDH": [
+    { stopId: "S-100", routeId: "CHD-LDH", name_en: "Sector 43 ISBT Chandigarh", lat: 30.7242, lng: 76.7570, sequence: 1, scheduled: "08:00 AM" },
+    { stopId: "S-101", routeId: "CHD-LDH", name_en: "Kharar Bus Stand", lat: 30.7463, lng: 76.6469, sequence: 2, scheduled: "08:25 AM" },
+    { stopId: "S-102", routeId: "CHD-LDH", name_en: "Morinda Chowk", lat: 30.7909, lng: 76.4981, sequence: 3, scheduled: "08:50 AM" },
+    { stopId: "S-103", routeId: "CHD-LDH", name_en: "Samrala Bus Stand", lat: 30.8364, lng: 76.1912, sequence: 4, scheduled: "09:25 AM" },
+    { stopId: "S-104", routeId: "CHD-LDH", name_en: "Ludhiana ISBT", lat: 30.9009, lng: 75.8572, sequence: 5, scheduled: "10:10 AM" }
   ],
   "LDH-JAL": [
     { stopId: "S-300", routeId: "LDH-JAL", name_en: "Ludhiana ISBT", lat: 30.9009, lng: 75.8572, sequence: 1, scheduled: "09:00 AM" },
@@ -34,21 +97,18 @@ export const TIER2_DEMO_STOPS = {
     { stopId: "S-402", routeId: "AMB-KNL", name_en: "Pipli Chowk (Kurukshetra)", lat: 29.9746, lng: 76.8906, sequence: 3, scheduled: "07:45 AM" },
     { stopId: "S-403", routeId: "AMB-KNL", name_en: "Nilokheri Highway", lat: 29.8321, lng: 76.9255, sequence: 4, scheduled: "08:05 AM" },
     { stopId: "S-404", routeId: "AMB-KNL", name_en: "Karnal Bus Stand", lat: 29.6857, lng: 76.9905, sequence: 5, scheduled: "08:30 AM" }
-  ],
-  "BTI-PTL": [
-    { stopId: "S-500", routeId: "BTI-PTL", name_en: "Bathinda Bus Stand", lat: 30.2110, lng: 74.9455, sequence: 1, scheduled: "06:00 AM" },
-    { stopId: "S-501", routeId: "BTI-PTL", name_en: "Rampura Phul", lat: 30.2712, lng: 75.2368, sequence: 2, scheduled: "06:45 AM" },
-    { stopId: "S-502", routeId: "BTI-PTL", name_en: "Barnala Bus Stand", lat: 30.3752, lng: 75.5461, sequence: 3, scheduled: "07:30 AM" },
-    { stopId: "S-503", routeId: "BTI-PTL", name_en: "Sangrur Bus Stand", lat: 30.2458, lng: 75.8421, sequence: 4, scheduled: "08:15 AM" },
-    { stopId: "S-504", routeId: "BTI-PTL", name_en: "Patiala Bus Stand", lat: 30.3398, lng: 76.3869, sequence: 5, scheduled: "09:20 AM" }
   ]
 };
 
 export const TIER2_DEMO_BUSES = [
-  { busId: "BUS-101", routeId: "CHD-LDH", lat: 30.7463, lng: 76.6469, speed: 48, heading: 270, busStatus: "On Route", occupancy: "Low", timestamp: new Date().toISOString() },
-  { busId: "PB-11-402", routeId: "PTL-CHD", lat: 30.4840, lng: 76.5940, speed: 44, heading: 45, busStatus: "On Route", occupancy: "Medium", timestamp: new Date().toISOString() },
-  { busId: "PB-10-819", routeId: "LDH-JAL", lat: 31.1264, lng: 75.7712, speed: 52, heading: 350, busStatus: "On Route", occupancy: "Low", timestamp: new Date().toISOString() },
-  { busId: "HR-01-224", routeId: "AMB-KNL", lat: 29.9746, lng: 76.8906, speed: 0, heading: 170, busStatus: "At Stop", occupancy: "Medium", timestamp: new Date().toISOString() }
+  { busId: "PB-11-104", routeId: "CITY-1", direction: "outbound", lat: 30.3422, lng: 76.3921, speed: 28, heading: 90, busStatus: "On Route", occupancy: "Seats Available", stopIndex: 1, timestamp: new Date().toISOString() },
+  { busId: "PB-11-109", routeId: "CITY-1", direction: "return", lat: 30.3490, lng: 76.4085, speed: 24, heading: 270, busStatus: "On Route", occupancy: "Filling Fast", stopIndex: 3, timestamp: new Date().toISOString() },
+  { busId: "PB-11-212", routeId: "CITY-2", direction: "outbound", lat: 30.3515, lng: 76.4280, speed: 26, heading: 230, busStatus: "On Route", occupancy: "Seats Available", stopIndex: 1, timestamp: new Date().toISOString() },
+  { busId: "PB-11-402", routeId: "PTL-CHD", direction: "outbound", lat: 30.4840, lng: 76.5940, speed: 48, heading: 45, busStatus: "On Route", occupancy: "Filling Fast", stopIndex: 1, timestamp: new Date().toISOString() },
+  { busId: "PB-11-408", routeId: "PTL-CHD", direction: "return", lat: 30.6425, lng: 76.8173, speed: 52, heading: 225, busStatus: "On Route", occupancy: "Crowded", stopIndex: 3, timestamp: new Date().toISOString() },
+  { busId: "BUS-101", routeId: "CHD-LDH", direction: "outbound", lat: 30.7463, lng: 76.6469, speed: 54, heading: 270, busStatus: "On Route", occupancy: "Seats Available", stopIndex: 1, timestamp: new Date().toISOString() },
+  { busId: "PB-10-819", routeId: "LDH-JAL", direction: "outbound", lat: 31.1264, lng: 75.7712, speed: 52, heading: 350, busStatus: "On Route", occupancy: "Seats Available", stopIndex: 2, timestamp: new Date().toISOString() },
+  { busId: "HR-01-224", routeId: "AMB-KNL", direction: "outbound", lat: 29.9746, lng: 76.8906, speed: 0, heading: 170, busStatus: "At Stop", occupancy: "Filling Fast", stopIndex: 2, timestamp: new Date().toISOString() }
 ];
 
 export function enableMockBackend() {
@@ -71,22 +131,19 @@ export function enableMockBackend() {
         const match = url.match(/\/api\/routes\/([^/]+)\/stops/);
         if (match) {
           const rid = decodeURIComponent(match[1]);
-          return jsonRes(TIER2_DEMO_STOPS[rid] || TIER2_DEMO_STOPS["CHD-LDH"]);
+          return jsonRes(TIER2_DEMO_STOPS[rid] || TIER2_DEMO_STOPS["CITY-1"]);
         }
         return jsonRes(TIER2_DEMO_ROUTES);
       }
       if (url.includes('/latest')) {
-        return jsonRes({
-          ok: true,
-          data: TIER2_DEMO_BUSES[0]
-        });
+        return jsonRes({ ok: true, data: TIER2_DEMO_BUSES[0] });
       }
       if (url.includes('/eta')) {
         return jsonRes({
           ok: true,
           busId: "BUS-101",
           routeId: "CHD-LDH",
-          speedKmh: 48,
+          speedKmh: 54,
           calculatedAt: new Date().toISOString(),
           nextStops: [
             { stopId: "S-102", routeId: "CHD-LDH", name_en: "Morinda Chowk", sequence: 3, distanceKm: 6.4, etaMinutes: 8 },
@@ -97,7 +154,6 @@ export function enableMockBackend() {
       return null;
     };
 
-    // If no mock token exists, attempt live backend and fall back cleanly on network errors for public transit data
     if (!mockToken) {
       try {
         return await originalFetch(...args);
@@ -108,7 +164,6 @@ export function enableMockBackend() {
       }
     }
 
-    // Decode fake JWT
     let role = 'commuter';
     let userId = 'mock-000';
     try {
@@ -131,7 +186,7 @@ export function enableMockBackend() {
     if (url.includes('/api/admin')) {
       if (role !== 'admin') return jsonRes({ error: "Forbidden" }, 403);
       if (url.includes('/routes')) return jsonRes(TIER2_DEMO_ROUTES);
-      if (url.includes('/stops')) return jsonRes(TIER2_DEMO_STOPS["CHD-LDH"]);
+      if (url.includes('/stops')) return jsonRes(TIER2_DEMO_STOPS["CITY-1"]);
       if (url.includes('/users')) return jsonRes({
         users: [
           { _id: "u1", username: "admin", role: "admin" },

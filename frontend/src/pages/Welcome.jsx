@@ -12,12 +12,10 @@ import {
 import GovHeader from "../components/GovHeader";
 import MobileBottomNav from "../components/MobileBottomNav";
 import SmartBusLogo from "../components/SmartBusLogo";
-import { useAuth } from "../contexts/AuthContext";
 import useTheme from "../hooks/useTheme";
 import { useTranslation } from "react-i18next";
 
 export default function Welcome() {
-  const { user } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const { t } = useTranslation();
 
@@ -52,7 +50,7 @@ export default function Welcome() {
 
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
                   <Link
-                    to={user ? "/dashboard" : "/login"}
+                    to="/track"
                     className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-xl bg-[#0b1f4d] hover:bg-[#193268] dark:bg-[#4a78d8] dark:hover:bg-[#5c89e6] !text-white font-semibold text-sm shadow-sm transition-colors no-underline hover:no-underline"
                   >
                     <span>{t("welcome.loginBtn")}</span>
@@ -68,17 +66,15 @@ export default function Welcome() {
                   </Link>
                 </div>
 
-                {!user && (
-                  <div className="pt-1">
-                    <Link
-                      to="/register"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4a78d8] dark:text-[#82a7eb] hover:underline"
-                    >
-                      <UserPlus size={14} />
-                      <span>{t("welcome.registerBtn")}</span>
-                    </Link>
-                  </div>
-                )}
+                <div className="pt-1">
+                  <Link
+                    to="/register"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4a78d8] dark:text-[#82a7eb] hover:underline"
+                  >
+                    <UserPlus size={14} />
+                    <span>{t("welcome.registerBtn")}</span>
+                  </Link>
+                </div>
               </div>
 
               {/* Iconic Brand Visual */}

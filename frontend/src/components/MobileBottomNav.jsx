@@ -7,11 +7,13 @@ export default function MobileBottomNav() {
   const { user, role } = useAuth();
   const { t } = useTranslation();
 
+  const trackTarget = user && role !== "commuter" ? "/dashboard" : "/track";
+
   const tabClass = ({ isActive }) =>
     `flex-1 flex flex-col items-center justify-center gap-1 py-2 min-h-[52px] text-[11px] font-semibold transition-colors no-underline hover:no-underline ${
       isActive
-        ? "text-[#0b1f4d] dark:text-[#82a7eb]"
-        : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+        ? "!text-[#0b1f4d] dark:!text-[#82a7eb]"
+        : "!text-slate-500 dark:!text-slate-400 hover:!text-slate-800 dark:hover:!text-slate-200"
     }`;
 
   return (
@@ -20,7 +22,7 @@ export default function MobileBottomNav() {
       aria-label="Mobile Navigation"
     >
       <div className="flex items-center justify-around max-w-md mx-auto px-2">
-        <NavLink to={user ? "/dashboard" : "/login"} className={tabClass}>
+        <NavLink to={trackTarget} className={tabClass}>
           {({ isActive }) => (
             <>
               <span

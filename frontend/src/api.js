@@ -33,11 +33,6 @@ export async function apiFetch(endpoint, options = {}) {
   return res.json();
 }
 
-async function handle(res, label) {
-  if (!res.ok) throw new Error(`${label} failed: ${res.status}`);
-  return res.json();
-}
-
 export function getLiveBuses() {
   return apiFetch(`/api/buses/live`, { headers: authHeaders() });
 }

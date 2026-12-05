@@ -25,6 +25,7 @@ export default function Login() {
   const [otpStep, setOtpStep] = useState(1);
   const [mobileNumber, setMobileNumber] = useState("");
   const [otpCode, setOtpCode] = useState("");
+  const [showDemo, setShowDemo] = useState(false);
 
   useEffect(() => {
     const q = new URLSearchParams(loc.search);
@@ -286,23 +287,29 @@ export default function Login() {
               </Link>
             </div>
 
-            {/* Quick Demo Accounts */}
-            <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800/80">
-              <div className="text-[11px] font-semibold text-slate-400 text-center mb-2.5">
-                {t("auth.demoAccounts")}
-              </div>
-              <div className="flex flex-wrap gap-2 justify-center">
-                {["passenger", "bus101", "admin"].map((demoUser) => (
-                  <button
-                    key={demoUser}
-                    onClick={() => loadDemo(demoUser, "pass")}
-                    type="button"
-                    className="text-xs font-semibold px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
-                  >
-                    {demoUser}
-                  </button>
-                ))}
-              </div>
+            {/* Optional Collapsible Demo / Staff Access */}
+            <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800/80 text-center">
+              <button
+                type="button"
+                onClick={() => setShowDemo((v) => !v)}
+                className="text-[11px] font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+              >
+                {showDemo ? "Hide Staff / Demo Quick-Fill" : "Staff / Demo Quick-Fill"}
+              </button>
+              {showDemo && (
+                <div className="flex flex-wrap gap-2 justify-center mt-3">
+                  {["passenger", "bus101", "admin"].map((demoUser) => (
+                    <button
+                      key={demoUser}
+                      onClick={() => loadDemo(demoUser, "pass")}
+                      type="button"
+                      className="text-xs font-semibold px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
+                    >
+                      {demoUser}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>
