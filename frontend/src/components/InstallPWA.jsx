@@ -33,7 +33,7 @@ export default function InstallPWA() {
   if (!installPrompt || isDismissed) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:w-80 bg-[#0b4ea2] text-white p-4 rounded-2xl shadow-2xl flex items-center justify-between z-[999] animate-bounce-short">
+    <div className="fixed bottom-20 md:bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:w-80 bg-[#0b1f4d] text-white p-4 rounded-2xl shadow-2xl border border-white/10 flex items-center justify-between z-[999]">
       <div className="flex items-center gap-3">
         <div className="bg-white/20 p-2 rounded-xl">
           <Download size={20} className="text-white" />

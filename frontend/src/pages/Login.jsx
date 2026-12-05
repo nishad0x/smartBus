@@ -1,7 +1,10 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ArrowRight, Smartphone, KeyRound, AlertCircle } from "lucide-react";
 import GovHeader from "../components/GovHeader";
+import MobileBottomNav from "../components/MobileBottomNav";
+import SmartBusLogo from "../components/SmartBusLogo";
 import { useAuth } from "../contexts/AuthContext";
 import useTheme from "../hooks/useTheme";
 import { useTranslation } from "react-i18next";
@@ -12,22 +15,22 @@ export default function Login() {
   const loc = useLocation();
   const { theme, toggleTheme } = useTheme();
   const { t } = useTranslation();
-  
+
   const { login, loginWithOtp } = useAuth();
   const [identity, setIdentity] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // OTP States
-  const [authMode, setAuthMode] = useState("otp"); // 'password' or 'otp'
-  const [otpStep, setOtpStep] = useState(1); // 1 = enter mobile, 2 = enter otp
+  const [authMode, setAuthMode] = useState("otp");
+  const [otpStep, setOtpStep] = useState(1);
   const [mobileNumber, setMobileNumber] = useState("");
   const [otpCode, setOtpCode] = useState("");
 
   useEffect(() => {
     const q = new URLSearchParams(loc.search);
     if (q.get("demo") === "1") {
+      setAuthMode("password");
       setIdentity("admin");
       setPassword("pass");
     }
@@ -37,16 +40,11 @@ export default function Login() {
     if (e) e.preventDefault();
     setError("");
     setLoading(true);
-
     try {
       const activeUser = await login(identity.trim(), password);
-      if (activeUser?.role === "admin") {
-        nav("/admin");
-      } else if (activeUser?.role === "operator") {
-        nav("/operator");
-      } else {
-        nav("/dashboard");
-      }
+      if (activeUser?.role === "admin") nav("/admin");
+      else if (activeUser?.role === "operator") nav("/operator");
+      else nav("/dashboard");
     } catch (e) {
       setError(String(e?.message || e));
     } finally {
@@ -59,7 +57,6 @@ export default function Login() {
     if (!mobileNumber.trim()) return;
     setError("");
     setLoading(true);
-
     try {
       await sendOtp(mobileNumber.trim());
       setOtpStep(2);
@@ -75,16 +72,11 @@ export default function Login() {
     if (!otpCode.trim()) return;
     setError("");
     setLoading(true);
-
     try {
       const activeUser = await loginWithOtp(mobileNumber.trim(), otpCode.trim());
-      if (activeUser?.role === "admin") {
-        nav("/admin");
-      } else if (activeUser?.role === "operator") {
-        nav("/operator");
-      } else {
-        nav("/dashboard");
-      }
+      if (activeUser?.role === "admin") nav("/admin");
+      else if (activeUser?.role === "operator") nav("/operator");
+      else nav("/dashboard");
     } catch (e) {
       setError(String(e?.message || e));
     } finally {
@@ -97,76 +89,86 @@ export default function Login() {
   const canSubmitOtp = otpCode.trim().length >= 4;
 
   function loadDemo(i, p) {
+    setAuthMode("password");
+    setError("");
     setIdentity(i);
     setPassword(p);
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#0a0d14] font-sans transition-colors duration-300">
+    <div className="min-h-dvh flex flex-col bg-[#f8fafc] dark:bg-[#060b16] font-sans pb-16 md:pb-0 transition-colors">
       <GovHeader
-        lastSyncText={t("auth.systemLogin")}
-        backendOk={true}
         onToggleTheme={toggleTheme}
         themeLabel={theme === "dark" ? "night" : "day"}
       />
-      
-      <main className="flex-1 flex items-center justify-center p-4">
-        <motion.div 
+
+      <main className="flex-1 flex items-center justify-center px-4 py-8">
+        <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: "easeOut" }}
-          className="w-full max-w-[380px]"
+          transition={{ duration: 0.3, ease: "easeOut" }}
+          className="w-full max-w-[400px]"
         >
-          <div className="bg-white dark:bg-[#0f141e] rounded-xl border-t-4 border-t-[#0a3161] border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-200/50 dark:shadow-black/50 p-8 sm:p-10 transition-colors">
-            <div className="flex flex-col items-center mb-8">
-              <img 
-                src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" 
-                alt="Government Crest" 
-                className={`h-14 mb-4 transition-all duration-300 ${theme === 'dark' ? 'filter brightness-0 invert opacity-40' : 'opacity-60'}`}
-              />
-              <h2 className="text-[20px] font-black uppercase tracking-widest text-[#0f172a] dark:text-white leading-tight">
+          <div className="bg-white dark:bg-[#0d1526] rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm p-6 sm:p-8">
+            <div className="flex flex-col items-center text-center mb-6">
+              <SmartBusLogo className="w-14 h-14 rounded-2xl shadow-sm mb-3" />
+              <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white m-0">
                 {t("auth.welcomeBack")}
-              </h2>
+              </h1>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 m-0">
+                Sign in to track buses and save stop alerts
+              </p>
             </div>
 
-            <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-md mb-6 shadow-inner">
+            {/* Segmented Mode Control */}
+            <div className="grid grid-cols-2 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl mb-6 border border-slate-200/60 dark:border-slate-800">
               <button
                 type="button"
                 onClick={() => { setAuthMode("otp"); setError(""); }}
-                className={`flex-1 py-2 text-[11px] font-black uppercase tracking-widest transition-all rounded-sm ${authMode === "otp" ? "bg-white dark:bg-[#0f141e] text-[#0a3161] dark:text-cyan-400 shadow" : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"}`}
+                className={`flex items-center justify-center gap-1.5 py-2.5 text-xs font-semibold rounded-lg transition-all ${
+                  authMode === "otp"
+                    ? "bg-white dark:bg-[#152036] text-[#0b1f4d] dark:text-[#82a7eb] shadow-xs"
+                    : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                }`}
               >
-                OTP Login
+                <Smartphone size={14} />
+                <span>Mobile OTP</span>
               </button>
               <button
                 type="button"
                 onClick={() => { setAuthMode("password"); setError(""); }}
-                className={`flex-1 py-2 text-[11px] font-black uppercase tracking-widest transition-all rounded-sm ${authMode === "password" ? "bg-white dark:bg-[#0f141e] text-[#0a3161] dark:text-cyan-400 shadow" : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"}`}
+                className={`flex items-center justify-center gap-1.5 py-2.5 text-xs font-semibold rounded-lg transition-all ${
+                  authMode === "password"
+                    ? "bg-white dark:bg-[#152036] text-[#0b1f4d] dark:text-[#82a7eb] shadow-xs"
+                    : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                }`}
               >
-                Password
+                <KeyRound size={14} />
+                <span>Password</span>
               </button>
             </div>
 
             {authMode === "password" && (
-              <form onSubmit={onLogin} className="space-y-5">
+              <form onSubmit={onLogin} className="space-y-4">
                 <div>
-                  <label className="block text-[10px] font-black tracking-[0.15em] uppercase text-slate-500 dark:text-slate-400 mb-2">
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
                     {t("auth.emailOrMobile")}
                   </label>
                   <input
-                    className="w-full px-4 py-3 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0a0d14] text-slate-900 dark:text-white focus:outline-none focus:border-[#0a3161] focus:ring-1 focus:ring-[#0a3161] dark:focus:border-cyan-500 dark:focus:ring-cyan-500 transition-all text-sm font-bold placeholder:font-normal placeholder:opacity-70 uppercase tracking-widest shadow-inner shadow-slate-100 dark:shadow-none"
+                    className="w-full h-12 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#081020] text-slate-900 dark:text-white focus:outline-none focus:border-[#4a78d8] focus:ring-2 focus:ring-[#4a78d8]/20 transition-all text-base sm:text-sm"
                     value={identity}
                     onChange={(e) => setIdentity(e.target.value)}
-                    placeholder="Email or Mobile"
+                    placeholder="Username, email, or mobile"
                     autoComplete="username"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-black tracking-[0.15em] uppercase text-slate-500 dark:text-slate-400 mb-2 mt-4">
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
                     {t("auth.password")}
                   </label>
                   <input
-                    className="w-full px-4 py-3 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0a0d14] text-slate-900 dark:text-white focus:outline-none focus:border-[#0a3161] focus:ring-1 focus:ring-[#0a3161] dark:focus:border-cyan-500 dark:focus:ring-cyan-500 transition-all text-sm font-mono tracking-[0.2em] placeholder:tracking-normal placeholder:font-sans shadow-inner shadow-slate-100 dark:shadow-none"
+                    className="w-full h-12 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#081020] text-slate-900 dark:text-white focus:outline-none focus:border-[#4a78d8] focus:ring-2 focus:ring-[#4a78d8]/20 transition-all text-base sm:text-sm"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
@@ -176,118 +178,143 @@ export default function Login() {
                 </div>
 
                 {error && (
-                  <div className="text-rose-600 dark:text-rose-400 text-[11px] font-bold tracking-widest text-center bg-rose-50 dark:bg-rose-900/10 py-3 border border-rose-200 dark:border-rose-900 uppercase">
-                    {error}
+                  <div className="flex items-start gap-2 text-rose-600 dark:text-rose-400 text-xs font-medium bg-rose-50 dark:bg-rose-950/30 p-3 rounded-xl border border-rose-200 dark:border-rose-900/60">
+                    <AlertCircle size={15} className="shrink-0 mt-0.5" />
+                    <span>{error}</span>
                   </div>
                 )}
 
-                <button 
-                  className="w-full bg-[#0a3161] hover:bg-[#11468F] dark:bg-cyan-600 dark:hover:bg-cyan-500 text-white font-bold py-4 rounded-md transition-colors mt-4 text-[13px] uppercase tracking-[0.15em] shadow-lg shadow-blue-900/20 dark:shadow-cyan-900/30 border border-transparent disabled:opacity-50 disabled:cursor-not-allowed group flex justify-center items-center gap-2" 
-                  type="submit" 
+                <button
+                  className="w-full h-12 bg-[#0b1f4d] hover:bg-[#193268] dark:bg-[#4a78d8] dark:hover:bg-[#5c89e6] text-white font-semibold rounded-xl transition-colors text-sm shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2"
+                  type="submit"
                   disabled={!canSubmitPassword || loading}
                 >
-                  {loading ? t("auth.authenticating") : (
-                    <>
-                      <span>{t("auth.signIn")}</span>
-                      <i className="fa-solid fa-arrow-right text-blue-300 dark:text-white group-hover:translate-x-1 transition-transform mb-[1px]"></i>
-                    </>
-                  )}
+                  <span>{loading ? t("auth.authenticating") : t("auth.signIn")}</span>
+                  {!loading && <ArrowRight size={16} />}
                 </button>
               </form>
             )}
 
             {authMode === "otp" && (
-              <div className="space-y-5">
+              <div className="space-y-4">
                 {otpStep === 1 ? (
-                  <form onSubmit={onSendOtp} className="space-y-5">
+                  <form onSubmit={onSendOtp} className="space-y-4">
                     <div>
-                      <label className="block text-[10px] font-black tracking-[0.15em] uppercase text-slate-500 dark:text-slate-400 mb-2">
+                      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
                         Mobile Number
                       </label>
-                      <input
-                        className="w-full px-4 py-3 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0a0d14] text-slate-900 dark:text-white focus:outline-none focus:border-[#0a3161] focus:ring-1 focus:ring-[#0a3161] dark:focus:border-cyan-500 dark:focus:ring-cyan-500 transition-all text-sm font-bold tracking-widest shadow-inner shadow-slate-100 dark:shadow-none"
-                        value={mobileNumber}
-                        onChange={(e) => setMobileNumber(e.target.value)}
-                        placeholder="10-digit mobile number"
-                        type="tel"
-                        autoComplete="tel"
-                      />
+                      <div className="flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#081020] focus-within:border-[#4a78d8] focus-within:ring-2 focus-within:ring-[#4a78d8]/20 transition-all overflow-hidden">
+                        <span className="pl-3.5 pr-2 text-sm font-semibold text-slate-500 dark:text-slate-400 border-r border-slate-200 dark:border-slate-700">
+                          +91
+                        </span>
+                        <input
+                          className="w-full h-12 px-3 bg-transparent text-slate-900 dark:text-white focus:outline-none text-base sm:text-sm tabular-nums"
+                          value={mobileNumber}
+                          onChange={(e) => setMobileNumber(e.target.value)}
+                          placeholder="10-digit mobile number"
+                          type="tel"
+                          inputMode="numeric"
+                          autoComplete="tel"
+                        />
+                      </div>
                     </div>
+
                     {error && (
-                      <div className="text-rose-600 dark:text-rose-400 text-[11px] font-bold tracking-widest text-center bg-rose-50 dark:bg-rose-900/10 py-3 border border-rose-200 dark:border-rose-900 uppercase">
-                        {error}
+                      <div className="flex items-start gap-2 text-rose-600 dark:text-rose-400 text-xs font-medium bg-rose-50 dark:bg-rose-950/30 p-3 rounded-xl border border-rose-200 dark:border-rose-900/60">
+                        <AlertCircle size={15} className="shrink-0 mt-0.5" />
+                        <span>{error}</span>
                       </div>
                     )}
-                    <button 
-                      className="w-full bg-[#0a3161] hover:bg-[#11468F] dark:bg-cyan-600 dark:hover:bg-cyan-500 text-white font-bold py-4 rounded-md transition-colors mt-4 text-[13px] uppercase tracking-[0.15em] shadow-lg shadow-blue-900/20 dark:shadow-cyan-900/30 border border-transparent disabled:opacity-50 disabled:cursor-not-allowed" 
-                      type="submit" 
+
+                    <button
+                      className="w-full h-12 bg-[#0b1f4d] hover:bg-[#193268] dark:bg-[#4a78d8] dark:hover:bg-[#5c89e6] text-white font-semibold rounded-xl transition-colors text-sm shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                      type="submit"
                       disabled={!canSubmitMobile || loading}
                     >
-                      {loading ? "Sending..." : "Send OTP"}
+                      <span>{loading ? "Sending OTP..." : "Send OTP"}</span>
+                      {!loading && <ArrowRight size={16} />}
                     </button>
                   </form>
                 ) : (
-                  <form onSubmit={onVerifyOtp} className="space-y-5">
-                    <div className="text-center mb-4">
-                      <div className="text-[12px] font-bold text-slate-600 dark:text-slate-300">
-                        OTP sent to +91 {mobileNumber}
+                  <form onSubmit={onVerifyOtp} className="space-y-4">
+                    <div className="text-center bg-slate-50 dark:bg-slate-900/70 rounded-xl p-3 border border-slate-200/70 dark:border-slate-800">
+                      <div className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                        OTP sent to <span className="font-bold text-slate-900 dark:text-white">+91 {mobileNumber}</span>
                       </div>
-                      <button 
-                        type="button" 
+                      <button
+                        type="button"
                         onClick={() => { setOtpStep(1); setError(""); }}
-                        className="text-[10px] font-black uppercase text-[#0a3161] dark:text-cyan-400 hover:underline mt-1"
+                        className="text-xs font-semibold text-[#4a78d8] dark:text-[#82a7eb] hover:underline mt-1"
                       >
-                        Change Number
+                        Change number
                       </button>
                     </div>
+
                     <div>
-                      <label className="block text-[10px] font-black tracking-[0.15em] uppercase text-slate-500 dark:text-slate-400 mb-2">
-                        Enter OTP (Demo: 123456)
+                      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                        Enter 6-digit OTP (Demo: 123456)
                       </label>
                       <input
-                        className="w-full px-4 py-3 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0a0d14] text-slate-900 dark:text-white focus:outline-none focus:border-[#0a3161] focus:ring-1 focus:ring-[#0a3161] dark:focus:border-cyan-500 dark:focus:ring-cyan-500 transition-all text-center text-xl font-mono tracking-[0.5em] shadow-inner shadow-slate-100 dark:shadow-none"
+                        className="w-full h-12 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#081020] text-slate-900 dark:text-white focus:outline-none focus:border-[#4a78d8] focus:ring-2 focus:ring-[#4a78d8]/20 transition-all text-center text-lg font-bold tracking-[0.4em] tabular-nums"
                         value={otpCode}
                         onChange={(e) => setOtpCode(e.target.value)}
                         placeholder="••••••"
                         type="text"
+                        inputMode="numeric"
                         maxLength={6}
                         autoComplete="one-time-code"
                       />
                     </div>
+
                     {error && (
-                      <div className="text-rose-600 dark:text-rose-400 text-[11px] font-bold tracking-widest text-center bg-rose-50 dark:bg-rose-900/10 py-3 border border-rose-200 dark:border-rose-900 uppercase">
-                        {error}
+                      <div className="flex items-start gap-2 text-rose-600 dark:text-rose-400 text-xs font-medium bg-rose-50 dark:bg-rose-950/30 p-3 rounded-xl border border-rose-200 dark:border-rose-900/60">
+                        <AlertCircle size={15} className="shrink-0 mt-0.5" />
+                        <span>{error}</span>
                       </div>
                     )}
-                    <button 
-                      className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-md transition-colors mt-4 text-[13px] uppercase tracking-[0.15em] shadow-lg shadow-emerald-900/20 disabled:opacity-50 disabled:cursor-not-allowed group flex justify-center items-center gap-2" 
-                      type="submit" 
+
+                    <button
+                      className="w-full h-12 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl transition-colors text-sm shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                      type="submit"
                       disabled={!canSubmitOtp || loading}
                     >
-                      {loading ? "Verifying..." : "Verify & Login"}
+                      {loading ? "Verifying..." : "Verify & Sign In"}
                     </button>
                   </form>
                 )}
               </div>
             )}
 
-            <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800">
-              <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest text-center mb-3">
+            <div className="text-center text-xs text-slate-500 dark:text-slate-400 mt-5">
+              New to smartBus?{" "}
+              <Link to="/register" className="font-semibold text-[#4a78d8] dark:text-[#82a7eb] hover:underline">
+                {t("auth.createAccount")}
+              </Link>
+            </div>
+
+            {/* Quick Demo Accounts */}
+            <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800/80">
+              <div className="text-[11px] font-semibold text-slate-400 text-center mb-2.5">
                 {t("auth.demoAccounts")}
               </div>
-              <div className="flex gap-3 justify-center">
-                <button onClick={() => { setAuthMode("password"); loadDemo("admin", "pass"); }} type="button" className="text-[10px] uppercase font-bold tracking-widest px-5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all border border-slate-200 dark:border-slate-700">admin</button>
-                <button onClick={() => { setAuthMode("password"); loadDemo("bus101", "pass"); }} type="button" className="text-[10px] uppercase font-bold tracking-widest px-5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all border border-slate-200 dark:border-slate-700">bus101</button>
-                <button onClick={() => { setAuthMode("password"); loadDemo("passenger", "pass"); }} type="button" className="text-[10px] uppercase font-bold tracking-widest px-5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all border border-slate-200 dark:border-slate-700">passenger</button>
+              <div className="flex flex-wrap gap-2 justify-center">
+                {["passenger", "bus101", "admin"].map((demoUser) => (
+                  <button
+                    key={demoUser}
+                    onClick={() => loadDemo(demoUser, "pass")}
+                    type="button"
+                    className="text-xs font-semibold px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
+                  >
+                    {demoUser}
+                  </button>
+                ))}
               </div>
             </div>
           </div>
         </motion.div>
       </main>
-      
-      <div className="py-6 text-center text-[10px] font-bold uppercase tracking-widest text-slate-500">
-        {t("welcome.headerTitle")}
-      </div>
+
+      <MobileBottomNav />
     </div>
   );
 }

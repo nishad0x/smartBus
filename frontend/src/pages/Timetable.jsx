@@ -1,270 +1,369 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import GovHeader from "../components/GovHeader";
+import MobileBottomNav from "../components/MobileBottomNav";
 import useTheme from "../hooks/useTheme";
-import { Search, MapPin, CalendarDays, Bus } from "lucide-react";
+import { useAuth } from "../contexts/AuthContext";
+import {
+  Search,
+  MapPin,
+  CalendarDays,
+  Bus,
+  ArrowLeftRight,
+  Navigation,
+  AlertCircle
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
+
+const POPULAR_CORRIDORS = [
+  { from: "Patiala", to: "Chandigarh" },
+  { from: "Chandigarh", to: "Ludhiana" },
+  { from: "Ludhiana", to: "Jalandhar" },
+  { from: "Ambala", to: "Karnal" },
+  { from: "Bathinda", to: "Patiala" }
+];
+
+const SERVICE_TYPES = [
+  { label: "PRTC Ordinary", fareBase: 65 },
+  { label: "PUNBUS Express", fareBase: 95 },
+  { label: "Haryana Deluxe", fareBase: 110 },
+  { label: "AC Seater", fareBase: 165 }
+];
+
+function buildTimetableResults(from, to) {
+  return Array.from({ length: 6 }).map((_, idx) => {
+    const baseHour = 6 + idx * 2;
+    const depHour12 = baseHour > 12 ? baseHour - 12 : baseHour;
+    const depAmPm = baseHour >= 12 ? "PM" : "AM";
+    const arrHour = baseHour + 1;
+    const arrHour12 = arrHour > 12 ? arrHour - 12 : arrHour;
+    const arrAmPm = arrHour >= 12 ? "PM" : "AM";
+    const svc = SERVICE_TYPES[idx % SERVICE_TYPES.length];
+
+    return {
+      _id: `tt-route-${idx}`,
+      name: `${from} → ${to}`,
+      routeId: `BUS-${210 + idx}`,
+      busType: svc.label,
+      fare: `₹${svc.fareBase + idx * 10}`,
+      duration: "1h 35m",
+      frequency: idx % 2 === 0 ? "Daily" : "Weekdays",
+      stops: [
+        { name: from, scheduled: `${String(depHour12).padStart(2, "0")}:00 ${depAmPm}` },
+        { name: "Highway Bypass", scheduled: `${String(depHour12).padStart(2, "0")}:45 ${depAmPm}` },
+        { name: to, scheduled: `${String(arrHour12).padStart(2, "0")}:35 ${arrAmPm}` }
+      ]
+    };
+  });
+}
 
 export default function Timetable() {
   const { theme, toggleTheme } = useTheme();
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const { t } = useTranslation();
-  
+
+  const todayStr = new Date().toISOString().split("T")[0];
   const [searchFrom, setSearchFrom] = useState("");
   const [searchTo, setSearchTo] = useState("");
-  const [searchDate, setSearchDate] = useState("");
+  const [searchDate, setSearchDate] = useState(todayStr);
+  const [dayFilter, setDayFilter] = useState("all");
   const [hasSearched, setHasSearched] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [demoRoutes, setDemoRoutes] = useState([]);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [routes, setRoutes] = useState([]);
 
-  const handleSearch = (e) => {
-    e.preventDefault();
-    if (!searchFrom || !searchTo || !searchDate) {
-      alert("Please fill in all search fields");
+  const runSearch = (fromVal, toVal) => {
+    const f = fromVal.trim();
+    const dest = toVal.trim();
+    if (!f || !dest) {
+      setErrorMsg("Please enter both origin and destination towns.");
       return;
     }
-
+    setErrorMsg("");
     setLoading(true);
     setHasSearched(true);
 
-    // Generate 7 demo timetable entries
     setTimeout(() => {
-      const generatedRoutes = Array.from({ length: 7 }).map((_, idx) => {
-        const baseHour = 6 + idx * 2; // 6 AM, 8 AM, 10 AM, etc.
-        const departureTime = `${baseHour > 12 ? baseHour - 12 : baseHour}:00 ${baseHour >= 12 ? 'PM' : 'AM'}`;
-        const arrivalTime = `${baseHour + 1 > 12 ? baseHour + 1 - 12 : baseHour + 1}:30 ${baseHour + 1 >= 12 ? 'PM' : 'AM'}`;
-        
-        return {
-          _id: `demo-route-${idx}`,
-          name: `${searchFrom.toUpperCase()} TO ${searchTo.toUpperCase()} EXPRESS`,
-          routeId: `EXP-${100 + idx}`,
-          busType: idx % 2 === 0 ? "AC Seater" : "Non-AC Standard",
-          fare: `₹${150 + (idx * 10)}`,
-          stops: [
-            { name: searchFrom, scheduled: departureTime },
-            { name: "Transit Hub Alpha", scheduled: `${baseHour > 12 ? baseHour - 12 : baseHour}:45 ${baseHour >= 12 ? 'PM' : 'AM'}` },
-            { name: searchTo, scheduled: arrivalTime }
-          ]
-        };
-      });
-
-      setDemoRoutes(generatedRoutes);
+      setRoutes(buildTimetableResults(f, dest));
       setLoading(false);
-    }, 800);
+    }, 300);
   };
 
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    runSearch(searchFrom, searchTo);
+  };
+
+  const handleQuickCorridor = (c) => {
+    setSearchFrom(c.from);
+    setSearchTo(c.to);
+    runSearch(c.from, c.to);
+  };
+
+  const handleSwap = () => {
+    setSearchFrom(searchTo);
+    setSearchTo(searchFrom);
+  };
+
+  const filteredRoutes = routes.filter((r) => {
+    if (dayFilter === "weekdays") return r.frequency === "Daily" || r.frequency === "Weekdays";
+    if (dayFilter === "weekends") return r.frequency === "Daily";
+    return true;
+  });
+
   return (
-    <div className="min-h-screen bg-slate-100 dark:bg-[#0a0d14] flex flex-col font-mono text-slate-800 dark:text-slate-200">
+    <div className="min-h-dvh bg-[#f8fafc] dark:bg-[#060b16] flex flex-col font-sans text-slate-900 dark:text-slate-100 pb-16 md:pb-0 transition-colors">
       <GovHeader
-        lastSyncText="Bus Timetable"
-        backendOk={true}
         onToggleTheme={toggleTheme}
         themeLabel={theme === "dark" ? "night" : "day"}
       />
-      <div className="bg-[#0a3161] text-white py-1.5 px-4 text-[10px] uppercase tracking-widest font-bold flex justify-between items-center border-b-[3px] border-[#d4af37]">
-        <span>{t("welcome.headerTitle")}</span>
-        <span>{t("timetable.cityBusTimetable")}</span>
-      </div>
-      
-      <main className="flex-1 p-4 sm:p-6 w-full max-w-5xl mx-auto flex flex-col pb-20">
-        
-        {/* Search Section */}
-        <section className="bg-white dark:bg-[#0f141e] border-t-8 border-t-[#0a3161] border border-slate-300 dark:border-slate-800 shadow-[0_4px_24px_rgba(0,0,0,0.05)] overflow-hidden transition-colors mb-8">
-          <div className="bg-slate-50 dark:bg-[#151b27] px-8 py-5 border-b border-slate-300 dark:border-slate-800 flex justify-between items-center">
-            <div>
-              <h1 className="text-[22px] font-black uppercase tracking-widest text-[#0f172a] dark:text-white m-0 leading-tight">
-                {t("timetable.selectRoute")}
-              </h1>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 uppercase tracking-[0.2em] font-bold">
-                {t("search.searchSubtitle")}
-              </div>
-            </div>
-            <Search className="w-10 h-10 text-slate-300 dark:text-slate-700" />
+
+      <main className="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-6">
+        {/* Search Form Card */}
+        <section className="bg-white dark:bg-[#0d1526] rounded-3xl border border-slate-200/80 dark:border-slate-800/80 p-5 sm:p-7 shadow-xs space-y-5">
+          <div>
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white m-0">
+              {t("timetable.selectRoute")}
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 m-0">
+              {t("timetable.cityBusTimetable")} · {t("timetable.terminalDepartures")}
+            </p>
           </div>
 
-          <div className="p-8">
-            <form onSubmit={handleSearch} className="flex flex-col md:flex-row gap-4 items-end">
-              <div className="flex-1 w-full relative">
-                <label className="block text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
-                  Origin Station
+          {/* Quick Town Corridor Chips */}
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            {POPULAR_CORRIDORS.map((c) => (
+              <button
+                key={`${c.from}-${c.to}`}
+                type="button"
+                onClick={() => handleQuickCorridor(c)}
+                className="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-slate-100 hover:bg-blue-50 dark:bg-slate-800/80 dark:hover:bg-blue-950/50 text-slate-700 dark:text-slate-200 hover:text-[#0b1f4d] dark:hover:text-[#82a7eb] border border-slate-200/70 dark:border-slate-700/80 transition-colors"
+              >
+                {c.from} → {c.to}
+              </button>
+            ))}
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-3.5">
+            <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_170px] gap-3 items-end">
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                  From Bus Stand
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <MapPin size={16} className="text-slate-400" />
-                  </div>
+                  <MapPin
+                    size={16}
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                  />
                   <input
                     type="text"
-                    required
                     value={searchFrom}
                     onChange={(e) => setSearchFrom(e.target.value)}
-                    className="block w-full pl-10 pr-3 py-3 bg-white dark:bg-[#0a0d14] border border-slate-300 dark:border-slate-700 text-[14px] font-bold text-slate-800 dark:text-white focus:border-[#0a3161] focus:ring-1 focus:ring-[#0a3161] outline-none transition uppercase placeholder:normal-case placeholder:font-normal placeholder:opacity-70"
-                    placeholder="E.g. Sector 17"
+                    className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#081020] text-base sm:text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:border-[#4a78d8] focus:ring-2 focus:ring-[#4a78d8]/20 transition-all"
+                    placeholder="e.g. Patiala"
                   />
                 </div>
               </div>
 
-              <div className="hidden md:flex items-center justify-center pb-3 px-2">
-                <i className="fa-solid fa-arrow-right-arrow-left text-slate-400"></i>
+              <div className="flex justify-center md:pb-1">
+                <button
+                  type="button"
+                  onClick={handleSwap}
+                  className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors"
+                  aria-label="Swap origin and destination"
+                  title="Swap"
+                >
+                  <ArrowLeftRight size={16} />
+                </button>
               </div>
 
-              <div className="flex-1 w-full relative">
-                <label className="block text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
-                  Destination Station
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                  To Bus Stand
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <MapPin size={16} className="text-slate-400" />
-                  </div>
+                  <MapPin
+                    size={16}
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                  />
                   <input
                     type="text"
-                    required
                     value={searchTo}
                     onChange={(e) => setSearchTo(e.target.value)}
-                    className="block w-full pl-10 pr-3 py-3 bg-white dark:bg-[#0a0d14] border border-slate-300 dark:border-slate-700 text-[14px] font-bold text-slate-800 dark:text-white focus:border-[#0a3161] focus:ring-1 focus:ring-[#0a3161] outline-none transition uppercase placeholder:normal-case placeholder:font-normal placeholder:opacity-70"
-                    placeholder="E.g. ISBT-43"
+                    className="w-full h-11 pl-10 pr-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#081020] text-base sm:text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:border-[#4a78d8] focus:ring-2 focus:ring-[#4a78d8]/20 transition-all"
+                    placeholder="e.g. Chandigarh"
                   />
                 </div>
               </div>
 
-              <div className="flex-1 w-full relative">
-                <label className="block text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
-                  Date of Journey
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                  Date
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <CalendarDays size={16} className="text-slate-400" />
-                  </div>
+                  <CalendarDays
+                    size={16}
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                  />
                   <input
                     type="date"
-                    required
                     value={searchDate}
                     onChange={(e) => setSearchDate(e.target.value)}
-                    className="block w-full pl-10 pr-3 py-3 bg-white dark:bg-[#0a0d14] border border-slate-300 dark:border-slate-700 text-[14px] font-bold text-slate-800 dark:text-white focus:border-[#0a3161] focus:ring-1 focus:ring-[#0a3161] outline-none transition uppercase"
+                    className="w-full h-11 pl-10 pr-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#081020] text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:border-[#4a78d8] focus:ring-2 focus:ring-[#4a78d8]/20 transition-all"
                   />
                 </div>
               </div>
+            </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full md:w-auto bg-[#0a3161] hover:bg-[#1a4480] text-white px-8 py-3 text-[12px] font-black uppercase tracking-widest border border-[#0a3161] transition-colors shadow-sm disabled:opacity-70 flex items-center justify-center gap-2"
-              >
-                {loading ? (
-                  <span className="flex items-center gap-2">
-                    <i className="fa-solid fa-circle-notch fa-spin"></i> SEARCHING...
-                  </span>
-                ) : (
-                  <>
-                    <Search size={16} /> FIND BUSES
-                  </>
-                )}
-              </button>
-            </form>
-          </div>
+            {errorMsg && (
+              <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400 text-xs font-medium bg-rose-50 dark:bg-rose-950/30 p-3 rounded-xl border border-rose-200 dark:border-rose-900/60">
+                <AlertCircle size={15} />
+                <span>{errorMsg}</span>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full sm:w-auto h-11 px-6 rounded-xl bg-[#0b1f4d] hover:bg-[#193268] dark:bg-[#4a78d8] dark:hover:bg-[#5c89e6] text-white text-sm font-semibold shadow-sm transition-colors disabled:opacity-60 inline-flex items-center justify-center gap-2"
+            >
+              <Search size={16} />
+              <span>{loading ? "Finding buses..." : "Find Buses"}</span>
+            </button>
+          </form>
         </section>
 
-        {/* Results Section */}
+        {/* Results */}
         {hasSearched && (
-          <section className="bg-white dark:bg-[#0f141e] border border-slate-300 dark:border-slate-800 shadow-[0_4px_24px_rgba(0,0,0,0.05)] overflow-hidden transition-colors">
-            <div className="bg-slate-50 dark:bg-[#151b27] px-8 py-4 border-b border-slate-300 dark:border-slate-800 flex justify-between items-center">
+          <section className="space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
               <div>
-                <h2 className="text-[16px] font-black uppercase tracking-widest text-[#0a3161] dark:text-blue-400 m-0 leading-tight">
-                  Available Services
+                <h2 className="text-sm font-bold text-slate-900 dark:text-white m-0">
+                  {searchFrom} → {searchTo}
                 </h2>
-                <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 uppercase tracking-widest font-bold">
-                  {searchFrom} to {searchTo} • {new Date(searchDate).toLocaleDateString()}
-                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 m-0">
+                  {filteredRoutes.length} scheduled services · {new Date(searchDate).toLocaleDateString()}
+                </p>
               </div>
-              <div className="text-[10px] font-bold uppercase tracking-widest px-3 py-1 bg-[#0a3161]/10 text-[#0a3161] dark:bg-blue-900/30 dark:text-blue-400 border border-[#0a3161]/20 dark:border-blue-900/50">
-                {demoRoutes.length} Results Found
+
+              <div className="inline-flex bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200/70 dark:border-slate-800 self-start">
+                {[
+                  { id: "all", label: t("timetable.allDays") },
+                  { id: "weekdays", label: t("timetable.weekdays") },
+                  { id: "weekends", label: t("timetable.weekends") }
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setDayFilter(tab.id)}
+                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                      dayFilter === tab.id
+                        ? "bg-white dark:bg-[#152036] text-[#0b1f4d] dark:text-[#82a7eb] shadow-2xs"
+                        : "text-slate-500 dark:text-slate-400"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
               </div>
             </div>
-            
-            <div className="p-8">
-              {loading ? (
-                <div className="flex flex-col items-center justify-center py-12 text-slate-500">
-                  <i className="fa-solid fa-satellite-dish text-4xl mb-4 animate-pulse text-[#0a3161] dark:text-blue-400"></i>
-                  <div className="font-black uppercase tracking-widest text-[12px]">Connecting to Central Dispatch...</div>
-                </div>
-              ) : demoRoutes.length > 0 ? (
-                <div className="flex flex-col gap-6">
-                  {demoRoutes.map((route, idx) => (
-                    <div key={route._id || idx} className="border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111622] hover:shadow-md transition-shadow group relative overflow-hidden">
-                      <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-[#0a3161] dark:bg-blue-500 group-hover:bg-[#d4af37] transition-colors" />
-                      
-                      <div className="p-5 flex flex-col md:flex-row gap-6 md:items-center justify-between ml-2">
-                        {/* Bus Info */}
-                        <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-[#1a2333] border border-slate-200 dark:border-slate-700 flex items-center justify-center text-[#0a3161] dark:text-blue-400">
-                            <Bus size={24} />
-                          </div>
-                          <div>
-                            <h3 className="font-black text-[15px] uppercase tracking-widest text-slate-800 dark:text-slate-100">{route.name}</h3>
-                            <div className="flex items-center gap-3 mt-1">
-                              <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 border border-slate-200 dark:border-slate-700">
-                                {route.routeId}
-                              </span>
-                              <span className="text-[10px] font-bold uppercase tracking-widest text-[#0a3161] dark:text-blue-400">
-                                {route.busType}
-                              </span>
-                            </div>
-                          </div>
+
+            {loading ? (
+              <div className="space-y-3">
+                {[1, 2, 3].map((n) => (
+                  <div
+                    key={n}
+                    className="h-28 rounded-2xl bg-white dark:bg-[#0d1526] border border-slate-200/80 dark:border-slate-800/80 p-5 animate-pulse"
+                  />
+                ))}
+              </div>
+            ) : filteredRoutes.length > 0 ? (
+              <div className="space-y-3">
+                {filteredRoutes.map((route) => (
+                  <div
+                    key={route._id}
+                    className="bg-white dark:bg-[#0d1526] rounded-2xl border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-5 shadow-2xs hover:border-[#4a78d8]/50 transition-colors"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      {/* Service Meta */}
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-[#0b1f4d] dark:text-[#82a7eb] flex items-center justify-center shrink-0">
+                          <Bus size={18} />
                         </div>
-
-                        {/* Timings */}
-                        <div className="flex flex-col md:flex-row items-center gap-6 flex-1 justify-center">
-                          <div className="text-center">
-                            <div className="text-[18px] font-black text-slate-800 dark:text-white uppercase tracking-tighter">
-                              {route.stops[0].scheduled}
-                            </div>
-                            <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mt-1">
-                              {route.stops[0].name}
-                            </div>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-bold text-sm text-slate-900 dark:text-white">
+                              {route.busType}
+                            </span>
+                            <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-600 dark:text-slate-300">
+                              {route.routeId}
+                            </span>
                           </div>
-                          
-                          <div className="flex-1 max-w-[150px] flex flex-col items-center">
-                            <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">
-                              Direct
-                            </div>
-                            <div className="w-full h-px bg-slate-300 dark:bg-slate-700 relative">
-                              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111622]" />
-                            </div>
+                          <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            {route.frequency} · Est. {route.duration}
                           </div>
-
-                          <div className="text-center">
-                            <div className="text-[18px] font-black text-slate-800 dark:text-white uppercase tracking-tighter">
-                              {route.stops[route.stops.length - 1].scheduled}
-                            </div>
-                            <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mt-1">
-                              {route.stops[route.stops.length - 1].name}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Fare and Action */}
-                        <div className="flex items-center justify-between md:flex-col md:items-end gap-3 border-t md:border-t-0 md:border-l border-slate-200 dark:border-slate-800 pt-4 md:pt-0 md:pl-6">
-                          <div className="text-right">
-                            <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Standard Fare</div>
-                            <div className="text-[20px] font-black text-[#0a3161] dark:text-emerald-400 tracking-tighter">
-                              {route.fare}
-                            </div>
-                          </div>
-                          <button className="bg-slate-100 hover:bg-[#0a3161] dark:bg-slate-800 dark:hover:bg-blue-600 text-[#0a3161] hover:text-white dark:text-blue-400 dark:hover:text-white px-4 py-2 text-[10px] font-black uppercase tracking-widest transition-colors border border-slate-300 dark:border-slate-700">
-                            View Details
-                          </button>
                         </div>
                       </div>
+
+                      {/* Times */}
+                      <div className="flex items-center justify-between sm:justify-center gap-4 py-2 sm:py-0 border-y sm:border-y-0 border-slate-100 dark:border-slate-800/80">
+                        <div>
+                          <div className="text-base font-bold text-slate-900 dark:text-white tabular-nums">
+                            {route.stops[0].scheduled}
+                          </div>
+                          <div className="text-xs text-slate-500 dark:text-slate-400">
+                            {route.stops[0].name}
+                          </div>
+                        </div>
+
+                        <div className="flex flex-col items-center px-2">
+                          <span className="text-[10px] font-medium text-slate-400 mb-1">
+                            {route.duration}
+                          </span>
+                          <div className="w-16 sm:w-24 h-px bg-slate-300 dark:bg-slate-700 relative">
+                            <div className="w-1.5 h-1.5 rounded-full bg-[#4a78d8] absolute right-0 top-1/2 -translate-y-1/2" />
+                          </div>
+                        </div>
+
+                        <div className="text-right sm:text-left">
+                          <div className="text-base font-bold text-slate-900 dark:text-white tabular-nums">
+                            {route.stops[route.stops.length - 1].scheduled}
+                          </div>
+                          <div className="text-xs text-slate-500 dark:text-slate-400">
+                            {route.stops[route.stops.length - 1].name}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Fare + Action */}
+                      <div className="flex items-center justify-between sm:flex-col sm:items-end gap-2">
+                        <div className="text-lg font-extrabold text-[#0b1f4d] dark:text-emerald-400 tabular-nums">
+                          {route.fare}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => navigate(user ? "/dashboard" : "/login")}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-[#0b1f4d] text-slate-800 hover:text-white dark:bg-slate-800 dark:hover:bg-[#4a78d8] dark:text-slate-100 text-xs font-semibold transition-colors"
+                        >
+                          <Navigation size={13} />
+                          <span>Track Live</span>
+                        </button>
+                      </div>
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center p-8 text-slate-500 font-bold uppercase tracking-widest text-xs border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#151b27]">
-                  No buses available for the selected route on this date.
-                </div>
-              )}
-            </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="bg-white dark:bg-[#0d1526] rounded-2xl border border-slate-200/80 dark:border-slate-800/80 p-8 text-center text-sm text-slate-500">
+                {t("timetable.noSchedule")}
+              </div>
+            )}
           </section>
         )}
-        
       </main>
+
+      <MobileBottomNav />
     </div>
   );
 }

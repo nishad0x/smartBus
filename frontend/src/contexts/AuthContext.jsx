@@ -69,7 +69,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, loginWithOtp, register, logout }}>
+    <AuthContext.Provider value={{ user, role: user?.role || null, loading, login, loginWithOtp, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

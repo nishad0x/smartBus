@@ -1,6 +1,16 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import {
+  ArrowLeft,
+  Radio,
+  Square,
+  Megaphone,
+  AlertTriangle,
+  CheckCircle2,
+  Bus,
+  Gauge
+} from "lucide-react";
 import GovHeader from "../components/GovHeader";
 import useTheme from "../hooks/useTheme";
 import { useAuth } from "../contexts/AuthContext";
@@ -12,8 +22,8 @@ export default function OperatorDemo() {
   const jwtBusId = user?.busId || "";
 
   const [busId, setBusId] = useState(jwtBusId || "BUS-101");
-  const [routeId, setRouteId] = useState("");
-  const [speed, setSpeed] = useState(18);
+  const [routeId, setRouteId] = useState("CHD-LDH");
+  const [speed, setSpeed] = useState(42);
   const [status, setStatus] = useState("Idle");
   const [busStatus, setBusStatus] = useState("On Route");
   const [err, setErr] = useState("");
@@ -26,8 +36,10 @@ export default function OperatorDemo() {
   const [isSharing, setIsSharing] = useState(false);
   const [gpsAccuracy, setGpsAccuracy] = useState(null);
   const [geoErrTooltip, setGeoErrTooltip] = useState("");
-  
-  const [sessionStartTime] = useState(() => new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute:'2-digit', second:'2-digit' }));
+
+  const [sessionStartTime] = useState(() =>
+    new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+  );
 
   const watchIdRef = useRef(null);
   const lastSentRef = useRef(0);
@@ -46,27 +58,27 @@ export default function OperatorDemo() {
           lat,
           lng,
           speed: Number(speed) || 0,
-          busStatus
+          busStatus,
         }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) throw new Error(data?.error || `GPS update failed: ${res.status}`);
-      setStatus(`SYNCED @ ${new Date().toLocaleTimeString('en-US', { hour12: false })}`);
+      setStatus(`Synced at ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`);
     } catch (e) {
       setErr(String(e?.message || e));
-      setStatus("ERROR");
+      setStatus("Sync Error");
     } finally {
       setSending(false);
     }
   }
 
   function handleAnnounce() {
-    setToastMsg("Announcement broadcasted: 'Approaching next stop. Please prepare to exit.'");
-    setTimeout(() => setToastMsg(""), 3000);
+    setToastMsg("Announcement sent: 'Approaching next bus stand. Please get ready.'");
+    setTimeout(() => setToastMsg(""), 3500);
   }
 
   function handleReportDelayConfirm() {
-    setToastMsg(`Control Center Notified: Delay caused by ${delayReason}.`);
+    setToastMsg(`Delay reported: ${delayReason}`);
     setTimeout(() => setToastMsg(""), 4000);
     setShowDelayModal(false);
   }
@@ -75,22 +87,22 @@ export default function OperatorDemo() {
     setErr("");
     setGeoErrTooltip("");
     if (!navigator.geolocation) {
-      setErr("Geolocation is not supported in this operational layer.");
+      setErr("Location services are not supported on this device.");
       return;
     }
     if (!busId.trim()) {
-      setErr("Bus Registration ID is required.");
+      setErr("Bus ID is required before starting.");
       return;
     }
 
-    setStatus("INITIALIZING...");
+    setStatus("Starting GPS...");
     const id = navigator.geolocation.watchPosition(
       (pos) => {
         setIsSharing(true);
         setGpsAccuracy(Math.round(pos.coords.accuracy));
 
         const now = Date.now();
-        if (now - lastSentRef.current < 2000) return;
+        if (now - lastSentRef.current < 2500) return;
         lastSentRef.current = now;
         sendUpdate({ lat: pos.coords.latitude, lng: pos.coords.longitude });
       },
@@ -98,13 +110,13 @@ export default function OperatorDemo() {
         setIsSharing(false);
         setGpsAccuracy(null);
         if (e.code === 1) {
-          setGeoErrTooltip("Location permissions restricted. Unlock hardware sensors to proceed.");
+          setGeoErrTooltip("Location permission blocked. Please allow GPS access in your browser.");
         } else {
-          setErr(e?.message || "Location telemetry failed.");
+          setErr(e?.message || "Unable to read GPS signal.");
         }
-        setStatus("OFFLINE");
+        setStatus("Offline");
       },
-      { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
+      { enableHighAccuracy: true, maximumAge: 1500, timeout: 10000 }
     );
     watchIdRef.current = id;
   }
@@ -120,245 +132,272 @@ export default function OperatorDemo() {
     }
     setIsSharing(false);
     setGpsAccuracy(null);
-    setStatus("OFFLINE");
+    setStatus("Paused");
   }
 
   useEffect(() => () => stop(), []);
 
+  const inputClass =
+    "w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#081020] text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-[#4a78d8] focus:ring-2 focus:ring-[#4a78d8]/20 transition-all";
+
   return (
-    <div className="gov-shell page-enter min-h-screen bg-slate-100 dark:bg-[#0a0d14] flex flex-col font-mono text-slate-800 dark:text-slate-200">
+    <div className="min-h-dvh bg-[#f8fafc] dark:bg-[#060b16] flex flex-col font-sans text-slate-900 dark:text-slate-100 transition-colors">
       <GovHeader
-        lastSyncText={status}
-        backendOk={!err}
         onToggleTheme={toggleTheme}
         themeLabel={theme === "dark" ? "night" : "day"}
       />
 
-      <div className="bg-[#0a3161] text-white py-1.5 px-4 text-[10px] uppercase tracking-widest font-bold flex justify-between items-center border-b-[3px] border-[#d4af37]">
-        <span>Dept. of Transportation — Command Link Active</span>
-        <span>Secure Session</span>
-      </div>
-
       <motion.main
-        className="flex-1 p-4 sm:p-6"
-        initial={{ opacity: 0, y: 12 }}
+        className="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-5"
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, ease: "easeOut" }}
+        transition={{ duration: 0.3, ease: "easeOut" }}
       >
-        <div className="max-w-5xl mx-auto">
-          
-          <div className="mb-4 text-[11px] font-bold">
-            <Link to="/app" className="text-slate-500 hover:text-[#0a3161] dark:hover:text-blue-400 bg-white/50 dark:bg-black/20 px-3 py-1.5 border border-slate-300 dark:border-slate-700 transition">
-              &#9664; RETURN TO DASHBOARD
-            </Link>
+        <div className="flex items-center justify-between gap-3">
+          <Link
+            to="/dashboard"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-[#0d1526] border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 no-underline hover:no-underline"
+          >
+            <ArrowLeft size={14} />
+            <span>Back to Live View</span>
+          </Link>
+
+          <span
+            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold ${
+              isSharing
+                ? "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60"
+                : "bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
+            }`}
+          >
+            <span
+              className={`w-2 h-2 rounded-full ${
+                isSharing ? "bg-emerald-500 animate-pulse" : "bg-slate-400"
+              }`}
+            />
+            {isSharing ? "GPS Live" : "GPS Paused"}
+          </span>
+        </div>
+
+        {/* Main Driver Console Card */}
+        <section className="bg-white dark:bg-[#0d1526] rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs overflow-hidden">
+          <div className="px-5 sm:px-7 py-5 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-blue-50 dark:bg-blue-950/50 text-[#0b1f4d] dark:text-[#82a7eb] flex items-center justify-center shrink-0">
+                <Bus size={22} />
+              </div>
+              <div>
+                <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white m-0">
+                  Driver Console
+                </h1>
+                <p className="text-xs text-slate-500 dark:text-slate-400 m-0">
+                  Started {sessionStartTime} · {status}
+                  {gpsAccuracy !== null ? ` (±${gpsAccuracy}m)` : ""}
+                  {sending ? " · Updating..." : ""}
+                </p>
+              </div>
+            </div>
           </div>
 
-          <section className="bg-white dark:bg-[#0f141e] border-t-8 border-t-[#0a3161] border border-slate-300 dark:border-slate-800 shadow-[0_4px_24px_rgba(0,0,0,0.05)] overflow-hidden transition-colors">
-            
-            <div className="bg-slate-50 dark:bg-[#151b27] px-8 py-5 border-b border-slate-300 dark:border-slate-800 flex justify-between items-center">
+          <div className="p-5 sm:p-7 space-y-6">
+            {/* Bus & Route Settings */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
-                <h1 className="text-[22px] font-black uppercase tracking-widest text-[#0f172a] dark:text-white m-0 leading-tight">
-                  Operator Dispatch Console
-                </h1>
-                <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 uppercase tracking-[0.2em] font-bold">
-                  Critical Infrastructure Node
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                  Bus ID
+                </label>
+                <input
+                  className={`${inputClass} ${jwtBusId ? "opacity-70 cursor-not-allowed" : ""}`}
+                  value={busId}
+                  onChange={(e) => setBusId(e.target.value)}
+                  readOnly={!!jwtBusId}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                  Route Code
+                </label>
+                <input
+                  className={inputClass}
+                  value={routeId}
+                  onChange={(e) => setRouteId(e.target.value)}
+                  placeholder="e.g. CHD-LDH"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                  Speed (km/h)
+                </label>
+                <div className="relative">
+                  <Gauge
+                    size={15}
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                  />
+                  <input
+                    type="number"
+                    min="0"
+                    className={`${inputClass} pl-9 tabular-nums`}
+                    value={speed}
+                    onChange={(e) => setSpeed(e.target.value)}
+                  />
                 </div>
               </div>
-              <img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" alt="State Crest" className="h-[46px] filter grayscale opacity-50 dark:invert" />
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                  Trip Status
+                </label>
+                <select
+                  className={inputClass}
+                  value={busStatus}
+                  onChange={(e) => setBusStatus(e.target.value)}
+                >
+                  <option value="On Route">On Route</option>
+                  <option value="Stopped">At Bus Stand</option>
+                  <option value="Out of Service">Out of Service</option>
+                </select>
+              </div>
             </div>
 
-            <div className="p-8">
-              
-              {/* Status Bar */}
-              <div className="flex flex-wrap gap-1 mb-8">
-                <div className="flex-1 bg-slate-100 dark:bg-[#1a2130] border border-slate-300 dark:border-slate-700 p-3 flex items-center justify-between">
-                  <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-widest">Session Start Time</span>
-                  <span className="text-[14px] font-black tracking-widest text-[#0a3161] dark:text-blue-400">{sessionStartTime}</span>
-                </div>
-                <div className="flex-1 bg-slate-100 dark:bg-[#1a2130] border border-slate-300 dark:border-slate-700 p-3 flex items-center justify-between">
-                  <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-widest">Vehicle Health</span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[12px] font-black tracking-widest text-emerald-600 dark:text-emerald-400">OPTIMAL / SYSTEMS NOMINAL</span>
-                    <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]"></div>
-                  </div>
-                </div>
-              </div>
+            {/* Large Touch-Friendly Primary Actions */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <button
+                type="button"
+                onClick={start}
+                disabled={isSharing}
+                className="h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-semibold text-sm shadow-sm transition-colors flex items-center justify-center gap-2.5"
+              >
+                <Radio size={18} className={isSharing ? "animate-pulse" : ""} />
+                <span>{isSharing ? "Broadcasting Live GPS" : "Start Live GPS"}</span>
+              </button>
 
-              {/* Data Fields */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-0 border border-slate-300 dark:border-slate-700 mb-8 bg-slate-50 dark:bg-[#151b27]">
-                
-                <div className="p-4 border-b lg:border-b-0 lg:border-r border-slate-300 dark:border-slate-700">
-                  <div className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-2 flex justify-between items-center">
-                    BUS ID 
-                    {isSharing && <span className="bg-rose-100 text-rose-700 border border-rose-200 px-1.5 py-0.5 text-[8px] animate-pulse">TX ACTIVE</span>}
-                  </div>
-                  <input className={`w-full bg-white dark:bg-[#0a0d14] border border-slate-300 dark:border-slate-700 text-[14px] font-bold p-2 text-slate-800 dark:text-white uppercase focus:border-[#0a3161] focus:ring-1 focus:ring-[#0a3161] outline-none transition ${jwtBusId ? 'bg-slate-100 dark:bg-[#111] text-slate-400 cursor-not-allowed' : ''}`} value={busId} onChange={(e) => setBusId(e.target.value)} readOnly={!!jwtBusId} />
-                </div>
-
-                <div className="p-4 border-b lg:border-b-0 lg:border-r border-slate-300 dark:border-slate-700">
-                  <div className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-2">ROUTE ID (OPT)</div>
-                  <input className="w-full bg-white dark:bg-[#0a0d14] border border-slate-300 dark:border-slate-700 text-[14px] font-bold p-2 text-slate-800 dark:text-white uppercase focus:border-[#0a3161] focus:ring-1 focus:ring-[#0a3161] outline-none transition" value={routeId} onChange={(e) => setRouteId(e.target.value)} />
-                </div>
-
-                <div className="p-4 border-b lg:border-b-0 lg:border-r border-slate-300 dark:border-slate-700 relative">
-                  <div className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-2">SPEED (KM/H)</div>
-                  <input type="number" min="0" className="w-full bg-white dark:bg-[#0a0d14] border border-slate-300 dark:border-slate-700 text-[16px] font-black p-2 text-[#0a3161] dark:text-blue-400 focus:border-[#0a3161] focus:ring-1 focus:ring-[#0a3161] outline-none transition text-right pr-3" value={speed} onChange={(e) => setSpeed(e.target.value)} />
-                </div>
-
-                <div className="p-4 border-b lg:border-b-0 lg:border-r border-slate-300 dark:border-slate-700">
-                  <div className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-2">BUS STATUS</div>
-                  <select className="w-full bg-white dark:bg-[#0a0d14] border border-slate-300 dark:border-slate-700 text-[13px] font-bold p-2.5 text-slate-800 dark:text-white focus:border-[#0a3161] focus:ring-1 focus:ring-[#0a3161] outline-none transition uppercase" value={busStatus} onChange={(e) => setBusStatus(e.target.value)}>
-                    <option value="On Route">ON ROUTE</option>
-                    <option value="Stopped">STOPPED</option>
-                    <option value="Out of Service">OUT OF SERVICE</option>
-                  </select>
-                </div>
-
-                <div className="p-4 flex flex-col justify-center bg-slate-100 dark:bg-[#111620]">
-                  <div className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-1">SYNC STATUS</div>
-                  <div className="flex flex-col gap-1">
-                    <div className={`font-black text-[13px] tracking-widest uppercase ${status === 'OFFLINE' || status === 'Idle' ? 'text-slate-400' : (status.includes('ERROR') ? 'text-rose-600' : 'text-emerald-600 dark:text-emerald-400')}`}>
-                      {status}
-                      {sending && <span className="ml-2 text-[9px] text-slate-400 animate-pulse">TX...</span>}
-                    </div>
-                    {gpsAccuracy !== null && (
-                      <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                        ACCURACY: ±{gpsAccuracy}M
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-              </div>
-
-              {/* Controls */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                
-                {/* Section 1 */}
-                <div className="bg-slate-50 dark:bg-[#151b27] border border-slate-300 dark:border-slate-700 p-5">
-                  <h3 className="text-[11px] font-black uppercase tracking-widest text-[#0a3161] dark:text-blue-400 border-b border-slate-300 dark:border-slate-700 pb-2 mb-4">
-                    Transmission Controls
-                  </h3>
-                  <div className="flex flex-col gap-3">
-                    <button 
-                      onClick={start}
-                      className="relative bg-gradient-to-b from-[#15803d] to-[#14532d] shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),_0_3px_5px_rgba(0,0,0,0.2)] border border-[#052e16] text-white px-4 py-4 rounded-[4px] active:shadow-[inset_0_3px_6px_rgba(0,0,0,0.5),_0_0px_0px_rgba(0,0,0,0)] transition-all flex items-center justify-center gap-3 w-full"
-                    >
-                      <div className={`w-2.5 h-2.5 rounded-full border border-[rgba(255,255,255,0.2)] ${isSharing ? 'bg-emerald-400 shadow-[0_0_10px_#34d399] animate-pulse' : 'bg-emerald-900 shadow-inner'}`}></div>
-                      <span className="font-bold text-[13px] tracking-[0.15em] text-shadow-sm">START TRANSMITTING</span>
-                    </button>
-                    
-                    <button 
-                      onClick={stop}
-                      className="relative bg-gradient-to-b from-[#be123c] to-[#881337] shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),_0_3px_5px_rgba(0,0,0,0.2)] border border-[#4c0519] text-white px-4 py-4 rounded-[4px] active:shadow-[inset_0_3px_6px_rgba(0,0,0,0.5),_0_0px_0px_rgba(0,0,0,0)] transition-all flex items-center justify-center gap-3 w-full"
-                    >
-                      <div className={`w-2.5 h-2.5 rounded-full border border-[rgba(255,255,255,0.2)] ${!isSharing ? 'bg-rose-400 shadow-[0_0_10px_#fb7185]' : 'bg-rose-900 shadow-inner'}`}></div>
-                      <span className="font-bold text-[13px] tracking-[0.15em] text-shadow-sm">STOP TRANSMISSION</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Section 2 */}
-                <div className="bg-slate-50 dark:bg-[#151b27] border border-slate-300 dark:border-slate-700 p-5">
-                  <h3 className="text-[11px] font-black uppercase tracking-widest text-[#0a3161] dark:text-blue-400 border-b border-slate-300 dark:border-slate-700 pb-2 mb-4">
-                    Operational Overrides
-                  </h3>
-                  <div className="flex flex-col gap-3">
-                    <button 
-                      onClick={handleAnnounce}
-                      className="relative bg-gradient-to-b from-[#1e293b] to-[#0f172a] shadow-[inset_0_1px_1px_rgba(255,255,255,0.15),_0_3px_5px_rgba(0,0,0,0.2)] border border-[#020617] text-white px-4 py-4 rounded-[4px] active:shadow-[inset_0_3px_6px_rgba(0,0,0,0.5),_0_0px_0px_rgba(0,0,0,0)] transition-all flex items-center justify-center gap-3 w-full"
-                    >
-                      <i className="fa-solid fa-bullhorn text-slate-400"></i>
-                      <span className="font-bold text-[13px] tracking-[0.15em] text-shadow-sm">ANNOUNCE NEXT STOP</span>
-                    </button>
-                    
-                    <button 
-                      onClick={() => setShowDelayModal(true)}
-                      className="relative bg-gradient-to-b from-[#d97706] to-[#b45309] shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),_0_3px_5px_rgba(0,0,0,0.2)] border border-[#78350f] text-white px-4 py-4 rounded-[4px] active:shadow-[inset_0_3px_6px_rgba(0,0,0,0.5),_0_0px_0px_rgba(0,0,0,0)] transition-all flex items-center justify-center gap-3 w-full"
-                    >
-                      <i className="fa-solid fa-triangle-exclamation text-amber-200"></i>
-                      <span className="font-bold text-[13px] tracking-[0.15em] text-shadow-sm">REPORT DELAY...</span>
-                    </button>
-                  </div>
-                </div>
-
-              </div>
-
-              {(err || geoErrTooltip) && (
-                <div className="mt-8 bg-rose-50 dark:bg-rose-950/30 border border-rose-300 dark:border-rose-900 px-5 py-4 flex items-start gap-4">
-                  <i className="fa-solid fa-triangle-exclamation text-rose-600 dark:text-rose-500 mt-1"></i>
-                  <div>
-                    <div className="text-[11px] font-black tracking-widest text-rose-700 dark:text-rose-400 uppercase mb-1">System Error</div>
-                    <div className="text-[13px] font-bold text-rose-900 dark:text-rose-300">{err || geoErrTooltip}</div>
-                  </div>
-                </div>
-              )}
-
-              <div className="mt-8 text-center border-t border-slate-300 dark:border-slate-800 pt-6">
-                 <div className="text-[10px] text-slate-500 uppercase tracking-[0.2em] font-bold">
-                   Information System Authorized For Official Transport Telemetry Only
-                 </div>
-              </div>
-
+              <button
+                type="button"
+                onClick={stop}
+                disabled={!isSharing}
+                className="h-14 rounded-2xl bg-rose-600 hover:bg-rose-700 disabled:opacity-40 text-white font-semibold text-sm shadow-sm transition-colors flex items-center justify-center gap-2.5"
+              >
+                <Square size={16} />
+                <span>Stop Broadcasting</span>
+              </button>
             </div>
-          </section>
-        </div>
+
+            {/* Driver Quick Alerts */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+              <button
+                type="button"
+                onClick={handleAnnounce}
+                className="h-12 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-xs transition-colors flex items-center justify-center gap-2"
+              >
+                <Megaphone size={16} className="text-[#4a78d8] dark:text-[#82a7eb]" />
+                <span>Announce Next Stop</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowDelayModal(true)}
+                className="h-12 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 font-semibold text-xs transition-colors flex items-center justify-center gap-2"
+              >
+                <AlertTriangle size={16} />
+                <span>Report Route Delay</span>
+              </button>
+            </div>
+
+            {(err || geoErrTooltip) && (
+              <div className="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 rounded-2xl p-4 flex items-start gap-3">
+                <AlertTriangle size={18} className="text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                <div className="text-xs font-medium text-rose-800 dark:text-rose-300">
+                  {err || geoErrTooltip}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
       </motion.main>
 
-      {/* Toast Notification */}
+      {/* Toast */}
       <AnimatePresence>
         {toastMsg && (
           <motion.div
-            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }}
-            className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[9999] bg-[#0a3161] border border-[#d4af37] text-white px-6 py-4 shadow-[0_10px_30px_rgba(0,0,0,0.3)] shadow-[#0a3161]/20 flex items-center gap-4 min-w-[320px]"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 16 }}
+            className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[999] bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-medium max-w-[90vw]"
           >
-            <i className="fa-solid fa-satellite-dish text-[#d4af37]"></i>
-            <span className="text-[12px] font-bold uppercase tracking-widest">{toastMsg}</span>
+            <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
+            <span>{toastMsg}</span>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Delay Modal Override */}
+      {/* Delay Modal */}
       <AnimatePresence>
         {showDelayModal && (
           <motion.div
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/80 backdrop-blur-sm"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[999] flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4"
           >
             <motion.div
-              initial={{ scale: 0.95 }} animate={{ scale: 1 }} exit={{ scale: 0.95 }}
-              className="bg-slate-100 dark:bg-[#0f141e] border-t-4 border-t-amber-600 border border-slate-300 dark:border-slate-700 shadow-2xl w-full max-w-md overflow-hidden"
+              initial={{ scale: 0.96 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0.96 }}
+              className="bg-white dark:bg-[#0d1526] border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden"
             >
-              <div className="bg-white dark:bg-[#151b27] border-b border-slate-300 dark:border-slate-800 p-5 flex items-center gap-3">
-                <i className="fa-solid fa-triangle-exclamation text-amber-600 text-xl"></i>
+              <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 flex items-center justify-center">
+                  <AlertTriangle size={18} />
+                </div>
                 <div>
-                  <h3 className="m-0 text-[#0f172a] dark:text-white text-[16px] font-black uppercase tracking-widest">Report Delay</h3>
-                  <div className="text-[10px] text-slate-500 uppercase font-bold tracking-widest mt-1">Classification Required</div>
+                  <h3 className="m-0 text-sm font-bold text-slate-900 dark:text-white">
+                    Report Delay
+                  </h3>
+                  <p className="m-0 text-xs text-slate-500 dark:text-slate-400">
+                    Notify commuters on this route
+                  </p>
                 </div>
               </div>
-              
-              <div className="p-6">
-                <div className="grid grid-cols-2 gap-3 mb-8">
-                  {["Traffic", "Mechanical", "Weather", "Emergency"].map(r => (
-                    <label key={r} className={`flex items-center gap-3 p-3 border cursor-pointer transition-colors ${delayReason === r ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-600' : 'bg-white dark:bg-[#0a0d14] border-slate-300 dark:border-slate-700'}`}>
-                      <input type="radio" name="delayReason" value={r} checked={delayReason === r} onChange={(e) => setDelayReason(e.target.value)} className="w-3 h-3 text-amber-600 focus:ring-amber-600" />
-                      <span className="text-[12px] font-bold uppercase tracking-widest text-slate-800 dark:text-slate-200">{r}</span>
+
+              <div className="p-5 space-y-5">
+                <div className="grid grid-cols-2 gap-2.5">
+                  {["Traffic", "Mechanical", "Weather", "Roadblock"].map((r) => (
+                    <label
+                      key={r}
+                      className={`flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer text-xs font-semibold transition-colors ${
+                        delayReason === r
+                          ? "bg-amber-50 dark:bg-amber-950/30 border-amber-500 text-amber-800 dark:text-amber-300"
+                          : "bg-slate-50 dark:bg-[#081020] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="delayReason"
+                        value={r}
+                        checked={delayReason === r}
+                        onChange={(e) => setDelayReason(e.target.value)}
+                        className="accent-amber-600"
+                      />
+                      <span>{r}</span>
                     </label>
                   ))}
                 </div>
 
-                <div className="flex gap-3 justify-end border-t border-slate-300 dark:border-slate-800 pt-6">
-                  <button 
-                    className="px-6 py-3 font-bold tracking-widest text-[11px] uppercase bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-600 transition-colors" 
+                <div className="flex gap-2.5 justify-end">
+                  <button
+                    type="button"
+                    className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
                     onClick={() => setShowDelayModal(false)}
                   >
                     Cancel
                   </button>
-                  <button 
-                    className="px-6 py-3 font-bold tracking-widest text-[11px] uppercase bg-amber-600 hover:bg-amber-700 text-white border border-amber-800 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] transition-colors" 
+                  <button
+                    type="button"
+                    className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white transition-colors"
                     onClick={handleReportDelayConfirm}
                   >
-                    Confirm Delay
+                    Send Update
                   </button>
                 </div>
               </div>
