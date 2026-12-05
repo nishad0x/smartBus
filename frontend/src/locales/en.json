@@ -3,6 +3,8 @@
     "dept": "Public Transit",
     "name": "smartBus",
     "tagline": "Live Bus Tracking",
+    "initiative": "Government of Himachal Pradesh Initiative",
+    "initiativeShort": "Govt. of HP Initiative",
     "helpline": "Helpline",
     "service": "Service",
     "operational": "Live",

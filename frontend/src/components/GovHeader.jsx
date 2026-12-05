@@ -119,8 +119,8 @@ export default function GovHeader({
                 <span className="font-bold text-[#06335e] dark:text-[#f1f5f9]">smart</span>
                 <span className="font-bold text-[#4a78d8] dark:text-[#82a7eb]">Bus</span>
               </div>
-              <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 tracking-wide hidden sm:block mt-0.5">
-                {t("app.tagline")}
+              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 tracking-tight mt-0.5">
+                @HimachalPradesh
               </span>
             </div>
           </Link>

@@ -35,9 +35,15 @@ export default function Welcome() {
 
             <div className="flex flex-col md:flex-row md:items-center gap-6 md:gap-10">
               <div className="flex-1 space-y-4">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>{t("welcome.liveWorking")}</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                    <span>{t("welcome.liveWorking")}</span>
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 text-xs font-medium">
+                    <ShieldCheck size={13} className="text-[#0b1f4d] dark:text-[#82a7eb]" />
+                    <span>{t("app.initiative")}</span>
+                  </div>
                 </div>
 
                 <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15]">
@@ -137,7 +143,7 @@ export default function Welcome() {
 
           <footer className="text-center text-xs text-slate-400 dark:text-slate-500 flex items-center justify-center gap-1.5 pt-2">
             <ShieldCheck size={14} />
-            <span>{t("welcome.footerText")}</span>
+            <span>{t("app.initiative")}</span>
           </footer>
         </div>
       </main>

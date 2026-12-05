@@ -315,6 +315,13 @@ export default function Timetable() {
             ))}
           </div>
         </section>
+
+        <footer className="pt-2 pb-4 flex items-center justify-center">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 dark:bg-[#0d1526]/80 border border-slate-200/80 dark:border-slate-800/80 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#d7b354]" />
+            <span>{t("app.initiative")}</span>
+          </span>
+        </footer>
       </main>
 
       <MobileBottomNav />
