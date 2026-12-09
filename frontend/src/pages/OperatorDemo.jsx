@@ -22,8 +22,8 @@ export default function OperatorDemo() {
   const { user } = useAuth() || {};
   const jwtBusId = user?.busId || "";
 
-  const [busId, setBusId] = useState(jwtBusId || "BUS-101");
-  const [routeId, setRouteId] = useState("CITY-1");
+  const [busId, setBusId] = useState(jwtBusId || "HP-03-4102");
+  const [routeId, setRouteId] = useState("HRTC-SML-CHD");
   const [direction, setDirection] = useState("outbound");
   const [occupancy, setOccupancy] = useState("Seats Available");
   const [speed, setSpeed] = useState(32);

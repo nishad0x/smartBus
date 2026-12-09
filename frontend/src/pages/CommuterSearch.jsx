@@ -443,11 +443,14 @@ export default function CommuterSearch({ user, role }) {
   }, [selectedStopBoard, routes, buses]);
 
   const filteredRoutes = useMemo(() => {
-    if (routeFilter === "city") {
-      return routes.filter((r) => (r.routeId || "").startsWith("CITY") || (r.busType || "").toLowerCase().includes("city") || (r.busType || "").toLowerCase().includes("mini"));
+    if (routeFilter === "himachal") {
+      return routes.filter((r) => r.region === "himachal" || (r.agency || "").includes("HRTC") || (r.routeId || "").startsWith("HRTC"));
     }
-    if (routeFilter === "intercity") {
-      return routes.filter((r) => !(r.routeId || "").startsWith("CITY") && !(r.busType || "").toLowerCase().includes("city"));
+    if (routeFilter === "city") {
+      return routes.filter((r) => r.region === "city" || (r.routeId || "").startsWith("CITY") || (r.busType || "").toLowerCase().includes("city"));
+    }
+    if (routeFilter === "north") {
+      return routes.filter((r) => r.region === "north" || (!((r.agency || "").includes("HRTC")) && !(r.routeId || "").startsWith("CITY")));
     }
     return routes;
   }, [routes, routeFilter]);
@@ -817,11 +820,12 @@ export default function CommuterSearch({ user, role }) {
                   {t("search.popularRoutes")}
                 </h2>
 
-                <div className="inline-flex bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200/70 dark:border-slate-800 self-start">
+                <div className="inline-flex bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200/70 dark:border-slate-800 self-start overflow-x-auto max-w-full no-scrollbar">
                   {[
                     { id: "all", label: "All" },
+                    { id: "himachal", label: "Himachal (HRTC)" },
                     { id: "city", label: "City Shuttles" },
-                    { id: "intercity", label: "Intercity" }
+                    { id: "north", label: "North Region" }
                   ].map((tab) => (
                     <button
                       key={tab.id}

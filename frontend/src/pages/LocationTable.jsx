@@ -124,7 +124,7 @@ export default function LocationTable({
     const rawStops =
       Array.isArray(activeRoute?.stops) && activeRoute.stops.length > 0
         ? activeRoute.stops
-        : TIER2_DEMO_STOPS[activeRoute?.routeId] || TIER2_DEMO_STOPS["CITY-1"];
+        : TIER2_DEMO_STOPS[activeRoute?.routeId] || TIER2_DEMO_STOPS["HRTC-SML-CHD"];
 
     const normalized = rawStops.map((sRef, idx) => {
       const sId =
@@ -284,7 +284,7 @@ export default function LocationTable({
   const busPos =
     typeof busStop?.lat === "number" && typeof busStop?.lng === "number"
       ? [busStop.lat, busStop.lng]
-      : mapCoords[0] || [30.3398, 76.3869];
+      : mapCoords[0] || [31.0972, 77.1476];
 
   const pinned = isFavorite ? isFavorite(activeRouteId) : false;
 

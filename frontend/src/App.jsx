@@ -27,7 +27,7 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           {/* Public Commuter Routes (No login barrier to track buses) */}
-          <Route path="/" element={<Navigate to="/track" replace />} />
+          <Route path="/" element={<Navigate to="/welcome" replace />} />
           <Route path="/welcome" element={<Welcome />} />
           <Route path="/track" element={<PublicTrackRoute />} />
           <Route path="/timetable" element={<Timetable />} />

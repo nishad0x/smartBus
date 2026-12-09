@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { AlertCircle, ArrowRight, CheckCircle2 } from "lucide-react";
 import GovHeader from "../components/GovHeader";
 import MobileBottomNav from "../components/MobileBottomNav";
+import HimalayanBackdrop from "../components/HimalayanBackdrop";
 import SmartBusLogo from "../components/SmartBusLogo";
 import { useAuth } from "../contexts/AuthContext";
 import useTheme from "../hooks/useTheme";
@@ -56,13 +57,14 @@ export default function Register() {
     "w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#081020] text-slate-900 dark:text-white focus:outline-none focus:border-[#4a78d8] focus:ring-2 focus:ring-[#4a78d8]/20 transition-all text-base sm:text-sm";
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#f8fafc] dark:bg-[#060b16] font-sans pb-16 md:pb-0 transition-colors">
+    <div className="relative min-h-dvh flex flex-col bg-[#f8fafc] dark:bg-[#060b16] font-sans pb-16 md:pb-0 transition-colors overflow-x-hidden">
+      <HimalayanBackdrop />
       <GovHeader
         onToggleTheme={toggleTheme}
         themeLabel={theme === "dark" ? "night" : "day"}
       />
 
-      <main className="flex-1 flex items-center justify-center px-4 py-8">
+      <main className="relative z-10 flex-1 flex items-center justify-center px-4 py-8">
         <div className="page-enter w-full max-w-[440px]">
           <section className="bg-white dark:bg-[#0d1526] rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm p-6 sm:p-8">
             <div className="flex flex-col items-center text-center mb-6">

@@ -2,6 +2,7 @@ import React, { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import GovHeader from "../components/GovHeader";
 import MobileBottomNav from "../components/MobileBottomNav";
+import HimalayanBackdrop from "../components/HimalayanBackdrop";
 import useTheme from "../hooks/useTheme";
 import {
   Search,
@@ -15,12 +16,12 @@ import { useTranslation } from "react-i18next";
 import { TIER2_DEMO_ROUTES, TIER2_DEMO_STOPS } from "../utils/api_mock";
 
 const QUICK_CORRIDORS = [
-  { label: "City Loop (Bus Stand ↔ Railway)", routeId: "CITY-1", from: "Main Bus Stand", to: "Railway Station" },
-  { label: "University ↔ Market", routeId: "CITY-2", from: "University Gate", to: "Industrial Focal Point" },
+  { label: "Shimla ↔ Chandigarh (HRTC)", routeId: "HRTC-SML-CHD", from: "Shimla ISBT Tutikandi", to: "Chandigarh ISBT-43" },
+  { label: "Mandi ↔ Chandigarh (HRTC)", routeId: "HRTC-MND-CHD", from: "Mandi Bus Stand", to: "Chandigarh ISBT-43" },
+  { label: "Dharamshala ↔ Chandigarh", routeId: "HRTC-DRM-CHD", from: "Dharamshala ISBT", to: "Chandigarh ISBT-43" },
+  { label: "Shimla City Loop", routeId: "CITY-SML-1", from: "Tutikandi ISBT", to: "Sanjauli Chowk" },
   { label: "Patiala ↔ Chandigarh", routeId: "PTL-CHD", from: "Patiala", to: "Chandigarh" },
-  { label: "Chandigarh ↔ Ludhiana", routeId: "CHD-LDH", from: "Chandigarh", to: "Ludhiana" },
-  { label: "Ludhiana ↔ Jalandhar", routeId: "LDH-JAL", from: "Ludhiana", to: "Jalandhar" },
-  { label: "Ambala ↔ Karnal", routeId: "AMB-KNL", from: "Ambala", to: "Karnal" }
+  { label: "Chandigarh ↔ Ludhiana", routeId: "CHD-LDH", from: "Chandigarh", to: "Ludhiana" }
 ];
 
 function generateDailyDepartures(route, fromLabel, toLabel) {
@@ -66,7 +67,7 @@ export default function Timetable() {
   const [searchTo, setSearchTo] = useState("");
   const [searchDate, setSearchDate] = useState(todayStr);
   const [dayFilter, setDayFilter] = useState("all");
-  const [selectedRouteId, setSelectedRouteId] = useState("CITY-1");
+  const [selectedRouteId, setSelectedRouteId] = useState("HRTC-SML-CHD");
 
   const activeRoute = useMemo(() => {
     const qFrom = searchFrom.trim().toLowerCase();
@@ -103,13 +104,14 @@ export default function Timetable() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#f8fafc] dark:bg-[#060b16] flex flex-col font-sans text-slate-900 dark:text-slate-100 pb-16 md:pb-0 transition-colors">
+    <div className="relative min-h-dvh bg-[#f8fafc] dark:bg-[#060b16] flex flex-col font-sans text-slate-900 dark:text-slate-100 pb-16 md:pb-0 transition-colors overflow-x-hidden">
+      <HimalayanBackdrop />
       <GovHeader
         onToggleTheme={toggleTheme}
         themeLabel={theme === "dark" ? "night" : "day"}
       />
 
-      <main className="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-6">
+      <main className="relative z-10 flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-6">
         <section className="bg-white dark:bg-[#0d1526] rounded-3xl border border-slate-200/80 dark:border-slate-800/80 p-5 sm:p-7 shadow-xs space-y-5">
           <div>
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white m-0">
