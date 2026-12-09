@@ -6,6 +6,7 @@ import {
   MapPin,
   ChevronRight,
   ArrowLeft,
+  ArrowLeftRight,
   WifiOff,
   LocateFixed,
   Bus,
@@ -65,13 +66,9 @@ function buildFallbackData() {
 }
 
 function getOccupancyColor(occ) {
-  if (occ === "Crowded" || occ === "High") {
-    return "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300";
-  }
-  if (occ === "Filling Fast" || occ === "Medium") {
-    return "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300";
-  }
-  return "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300";
+  if (occ === "Crowded" || occ === "High") return "bg-[#e41e3f] text-white";
+  if (occ === "Filling Fast" || occ === "Medium") return "bg-[#f2a918] text-white";
+  return "bg-[#31a24c] text-white";
 }
 
 export default function CommuterSearch({ user, role }) {
@@ -80,8 +77,12 @@ export default function CommuterSearch({ user, role }) {
   const { t } = useTranslation();
   const location = useLocation();
 
+  const [searchMode, setSearchMode] = useState("quick"); // 'quick' | 'planner'
   const [query, setQuery] = useState("");
-  const [routeFilter, setRouteFilter] = useState("all"); // 'all' | 'city' | 'intercity'
+  const [fromStopQuery, setFromStopQuery] = useState("");
+  const [toStopQuery, setToStopQuery] = useState("");
+  const [routeFilter, setRouteFilter] = useState("all");
+
   const [routes, setRoutes] = useState([]);
   const [stops, setStops] = useState([]);
   const [buses, setBuses] = useState([]);
@@ -244,7 +245,6 @@ export default function CommuterSearch({ user, role }) {
     };
   }, []);
 
-  // Support deep linking from Timetable (?route=CHD-LDH)
   useEffect(() => {
     if (routes.length === 0) return;
     const params = new URLSearchParams(location.search);
@@ -354,6 +354,39 @@ export default function CommuterSearch({ user, role }) {
     );
   };
 
+  // Smart Point-to-Point Route Matcher
+  const tripPlannerMatches = useMemo(() => {
+    const fromQ = fromStopQuery.trim();
+    const toQ = toStopQuery.trim();
+    if (!fromQ || !toQ) return [];
+
+    const matches = [];
+    routes.forEach((r) => {
+      const rStops = r.stops || [];
+      const fromIdx = rStops.findIndex((s) => fuzzyMatch(s.name_en || s.name, fromQ));
+      const toIdx = rStops.findIndex((s) => fuzzyMatch(s.name_en || s.name, toQ));
+
+      if (fromIdx !== -1 && toIdx !== -1 && fromIdx !== toIdx) {
+        const isReverse = fromIdx > toIdx;
+        const hopCount = Math.abs(toIdx - fromIdx);
+        const estMinutes = hopCount * (r.routeId?.startsWith("CITY") ? 8 : 22);
+        const liveBusesCount = buses.filter((b) => b.routeId === r.routeId || b.routeId === r._id).length;
+
+        matches.push({
+          route: r,
+          fromName: rStops[fromIdx].name_en || rStops[fromIdx].name,
+          toName: rStops[toIdx].name_en || rStops[toIdx].name,
+          direction: isReverse ? "return" : "outbound",
+          hopCount,
+          estMinutes,
+          liveBusesCount,
+        });
+      }
+    });
+
+    return matches;
+  }, [fromStopQuery, toStopQuery, routes, buses]);
+
   const searchResults = useMemo(() => {
     if (!query.trim()) return [];
 
@@ -457,25 +490,25 @@ export default function CommuterSearch({ user, role }) {
 
   if (activeTracking) {
     return (
-      <div className="min-h-dvh bg-[#f8fafc] dark:bg-[#060b16] flex flex-col font-sans text-slate-900 dark:text-slate-100 transition-colors">
+      <div className="min-h-dvh bg-white dark:bg-[#0a1317] flex flex-col font-sans text-[#1c1e21] dark:text-[#f1f4f7] transition-colors">
         <GovHeader
           onToggleTheme={toggleTheme}
           themeLabel={theme === "dark" ? "night" : "day"}
         />
 
-        <main className="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-20">
+        <main className="flex-1 w-full max-w-[1040px] mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24">
           <div className="mb-4 flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => setActiveTracking(null)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-[#0d1526] border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-2xs transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white dark:bg-[#111b22] border border-[#ced0d4] dark:border-[#324250] text-xs font-bold text-[#1c1e21] dark:text-white transition-colors"
             >
               <ArrowLeft size={14} />
               <span>{t("tracking.returnSearch")}</span>
             </button>
 
             {!isOnline && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#f7b928] text-[#0a1317]">
                 <WifiOff size={12} />
                 <span>{t("tracking.offlineWarning")}</span>
               </span>
@@ -487,6 +520,7 @@ export default function CommuterSearch({ user, role }) {
             allRoutes={routes}
             allStops={stops}
             allBuses={buses}
+            initialDirection={activeTracking.direction || "outbound"}
             isFavorite={isFavorite}
             onToggleFavorite={toggleFavorite}
           />
@@ -496,21 +530,19 @@ export default function CommuterSearch({ user, role }) {
   }
 
   return (
-    <div className="min-h-dvh bg-[#f8fafc] dark:bg-[#060b16] flex flex-col font-sans text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="min-h-dvh bg-white dark:bg-[#0a1317] flex flex-col font-sans text-[#1c1e21] dark:text-[#f1f4f7] transition-colors">
       <GovHeader
         onToggleTheme={toggleTheme}
         themeLabel={theme === "dark" ? "night" : "day"}
       />
 
-      <main className="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-6">
+      <main className="flex-1 w-full max-w-[1040px] mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-6">
         {!isOnline && usingCache && lastSyncTime && (
-          <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-2xl px-4 py-3.5 flex items-start gap-3">
-            <WifiOff size={18} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+          <div className="bg-[#f7b928] text-[#0a1317] rounded-2xl px-4 py-3.5 flex items-start gap-3">
+            <WifiOff size={18} className="shrink-0 mt-0.5" />
             <div>
-              <div className="text-xs font-bold text-amber-800 dark:text-amber-300">
-                {t("search.offlineAlert")}
-              </div>
-              <div className="text-xs text-amber-700 dark:text-amber-400 mt-0.5">
+              <div className="text-xs font-bold">{t("search.offlineAlert")}</div>
+              <div className="text-xs font-medium mt-0.5">
                 {t("search.offlineDesc")} {new Date(lastSyncTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.
               </div>
             </div>
@@ -518,76 +550,207 @@ export default function CommuterSearch({ user, role }) {
         )}
 
         {feedbackMsg && (
-          <div className="bg-slate-900 dark:bg-slate-800 text-white rounded-2xl px-4 py-3 flex items-center gap-2.5 text-xs font-medium shadow-lg">
-            <AlertCircle size={16} className="text-amber-400 shrink-0" />
+          <div className="bg-[#0a1317] text-white rounded-full px-5 py-3 flex items-center gap-2.5 text-xs font-bold">
+            <AlertCircle size={16} className="text-[#f7b928] shrink-0" />
             <span>{feedbackMsg}</span>
           </div>
         )}
 
-        {/* Search Hero */}
-        <section className="bg-white dark:bg-[#0d1526] rounded-3xl border border-slate-200/80 dark:border-slate-800/80 p-5 sm:p-7 shadow-xs space-y-4">
+        {/* Search & Point-to-Point Finder Hero Card (32px rounding, hairline-soft border) */}
+        <section className="bg-white dark:bg-[#111b22] rounded-[32px] border border-[#dee3e9] dark:border-[#22303c] p-5 sm:p-8 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white m-0">
+              <h1 className="heading-editorial text-[24px] sm:text-[32px] font-medium tracking-tight text-[#0a1317] dark:text-white leading-tight m-0">
                 {t("search.searchTitle")}
               </h1>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 m-0">
+              <p className="text-xs sm:text-sm text-[#5d6c7b] dark:text-[#9aa8b6] mt-1 m-0">
                 {t("search.searchSubtitle")}
               </p>
             </div>
 
+            <div className="flex items-center gap-2 self-start sm:self-auto">
+              <button
+                type="button"
+                onClick={handleNearbySearch}
+                disabled={isSearchingNearby}
+                className="inline-flex items-center gap-1.5 px-4 h-10 rounded-full bg-[#0064e0] active:bg-[#0457cb] text-white text-xs font-bold tracking-[-0.12px] transition-colors disabled:opacity-60"
+              >
+                <LocateFixed size={14} className={isSearchingNearby ? "animate-spin" : ""} />
+                <span>{isSearchingNearby ? t("search.searching") : t("search.findNearby")}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Search Mode Pill Tabs */}
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={handleNearbySearch}
-              disabled={isSearchingNearby}
-              className="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/50 dark:hover:bg-blue-950/80 text-[#0b1f4d] dark:text-[#82a7eb] border border-blue-200/70 dark:border-blue-800/60 text-xs font-semibold transition-colors disabled:opacity-60"
+              onClick={() => setSearchMode("quick")}
+              className={`px-4 py-2 rounded-full text-xs font-bold transition-colors ${
+                searchMode === "quick"
+                  ? "bg-[#0a1317] text-white dark:bg-white dark:text-[#0a1317]"
+                  : "bg-white dark:bg-[#111b22] text-[#1c1e21] dark:text-[#f1f4f7] border border-[#ced0d4] dark:border-[#324250]"
+              }`}
             >
-              <LocateFixed size={15} className={isSearchingNearby ? "animate-spin" : ""} />
-              <span>{isSearchingNearby ? t("search.searching") : t("search.findNearby")}</span>
+              Quick Search
+            </button>
+            <button
+              type="button"
+              onClick={() => setSearchMode("planner")}
+              className={`px-4 py-2 rounded-full text-xs font-bold transition-colors ${
+                searchMode === "planner"
+                  ? "bg-[#0a1317] text-white dark:bg-white dark:text-[#0a1317]"
+                  : "bg-white dark:bg-[#111b22] text-[#1c1e21] dark:text-[#f1f4f7] border border-[#ced0d4] dark:border-[#324250]"
+              }`}
+            >
+              From → To Trip Finder
             </button>
           </div>
 
-          <div className="relative">
-            <Search
-              size={18}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
-            />
-            <input
-              type="text"
-              className="w-full h-12 sm:h-13 pl-11 pr-11 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#081020] text-base sm:text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:border-[#4a78d8] focus:ring-2 focus:ring-[#4a78d8]/20 transition-all placeholder:text-slate-400"
-              placeholder={t("search.placeholder")}
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                if (e.target.value.trim()) setSelectedStopBoard(null);
-              }}
-            />
-            {query && (
+          {searchMode === "quick" ? (
+            <div className="relative">
+              <Search
+                size={17}
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-[#5d6c7b] pointer-events-none"
+              />
+              <input
+                type="text"
+                className="w-full h-11 sm:h-12 pl-11 pr-11 rounded-full border border-[#ced0d4] dark:border-[#324250] bg-[#f1f4f7] dark:bg-[#142029] text-base sm:text-sm font-medium text-[#1c1e21] dark:text-white focus:outline-none focus:bg-white dark:focus:bg-[#0a1317] focus:border-2 focus:border-[#1876f2] transition-colors placeholder:text-[#5d6c7b]"
+                placeholder={t("search.placeholder")}
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  if (e.target.value.trim()) setSelectedStopBoard(null);
+                }}
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-full text-[#5d6c7b] hover:text-[#0a1317] dark:hover:text-white"
+                  aria-label="Clear search"
+                >
+                  <X size={16} />
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-center">
+              <div className="relative">
+                <MapPin
+                  size={15}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#31a24c] pointer-events-none"
+                />
+                <input
+                  type="text"
+                  list="smartbus-stops-list"
+                  value={fromStopQuery}
+                  onChange={(e) => setFromStopQuery(e.target.value)}
+                  placeholder="From stand (e.g. Solan, Mandi, Shimla)"
+                  className="w-full h-11 pl-9 pr-3.5 rounded-lg border border-[#ced0d4] dark:border-[#324250] bg-white dark:bg-[#0a1317] text-base sm:text-sm text-[#1c1e21] dark:text-white focus:outline-none focus:border-2 focus:border-[#1876f2]"
+                />
+              </div>
+
               <button
                 type="button"
-                onClick={() => setQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"
-                aria-label="Clear search"
+                onClick={() => {
+                  setFromStopQuery(toStopQuery);
+                  setToStopQuery(fromStopQuery);
+                }}
+                className="w-10 h-10 rounded-full bg-[#f1f4f7] dark:bg-[#142029] text-[#1c1e21] dark:text-white flex items-center justify-center mx-auto"
+                aria-label="Swap stops"
               >
-                <X size={16} />
+                <ArrowLeftRight size={15} />
               </button>
-            )}
-          </div>
+
+              <div className="relative">
+                <MapPin
+                  size={15}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#0064e0] pointer-events-none"
+                />
+                <input
+                  type="text"
+                  list="smartbus-stops-list"
+                  value={toStopQuery}
+                  onChange={(e) => setToStopQuery(e.target.value)}
+                  placeholder="To stand (e.g. Chandigarh, Ludhiana)"
+                  className="w-full h-11 pl-9 pr-3.5 rounded-lg border border-[#ced0d4] dark:border-[#324250] bg-white dark:bg-[#0a1317] text-base sm:text-sm text-[#1c1e21] dark:text-white focus:outline-none focus:border-2 focus:border-[#1876f2]"
+                />
+              </div>
+
+              <datalist id="smartbus-stops-list">
+                {stops.map((s) => (
+                  <option key={s._id || s.name} value={s.name_en || s.name} />
+                ))}
+              </datalist>
+            </div>
+          )}
+
+          {/* Point-to-Point Results */}
+          {searchMode === "planner" && (fromStopQuery.trim() || toStopQuery.trim()) && (
+            <div className="pt-2 space-y-2.5">
+              {tripPlannerMatches.length > 0 ? (
+                tripPlannerMatches.map((m) => (
+                  <div
+                    key={`${m.route.routeId}-${m.direction}`}
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-[#f1f4f7] dark:bg-[#142029] border border-[#dee3e9] dark:border-[#22303c]"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="px-2.5 py-0.5 rounded-full bg-white dark:bg-[#111b22] border border-[#ced0d4] dark:border-[#324250] text-[11px] font-bold text-[#0a1317] dark:text-white">
+                          {m.route.agency} · {m.route.routeId}
+                        </span>
+                        <span className="text-xs font-bold text-[#31a24c]">
+                          {m.hopCount} stop{m.hopCount > 1 ? "s" : ""} · ~{m.estMinutes} min
+                        </span>
+                      </div>
+                      <div className="font-bold text-sm text-[#0a1317] dark:text-white mt-1.5">
+                        {m.fromName} → {m.toName}
+                      </div>
+                      <div className="text-xs text-[#5d6c7b] dark:text-[#9aa8b6] mt-0.5">
+                        {m.route.fareRange} · {m.liveBusesCount} live bus{m.liveBusesCount === 1 ? "" : "es"}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleSelect({
+                          type: "route",
+                          title: m.route.name,
+                          subtitle: `${m.route.routeId} · ${m.route.agency}`,
+                          data: m.route,
+                          direction: m.direction,
+                          id: m.route.routeId || m.route._id,
+                        })
+                      }
+                      className="px-5 py-2.5 rounded-full bg-[#0064e0] active:bg-[#0457cb] text-white text-xs font-bold shrink-0"
+                    >
+                      Track Bus
+                    </button>
+                  </div>
+                ))
+              ) : fromStopQuery.trim() && toStopQuery.trim() ? (
+                <div className="text-xs text-[#5d6c7b] dark:text-[#9aa8b6] bg-[#f1f4f7] dark:bg-[#142029] rounded-xl p-4 text-center">
+                  No direct bus found between "{fromStopQuery}" and "{toStopQuery}". Try nearby junctions like Chandigarh or Shimla.
+                </div>
+              ) : null}
+            </div>
+          )}
         </section>
 
-        {/* Stop Departure Board (Next Buses at This Bus Stand) */}
+        {/* Stop Departure Board */}
         {selectedStopBoard && (
-          <section className="bg-white dark:bg-[#0d1526] rounded-3xl border border-slate-200/80 dark:border-slate-800/80 p-5 sm:p-6 shadow-xs space-y-4">
+          <section className="bg-white dark:bg-[#111b22] rounded-[24px] border border-[#dee3e9] dark:border-[#22303c] p-5 sm:p-6 space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#4a78d8] dark:text-[#82a7eb] uppercase tracking-wider">
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#0064e0] dark:text-[#3b8ef5] uppercase tracking-wider">
                   <MapPin size={12} />
                   <span>Bus Stand Departures</span>
                   {selectedStopBoard.distanceKm && (
                     <span>· {selectedStopBoard.distanceKm} km away</span>
                   )}
                 </div>
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white mt-0.5 m-0">
+                <h2 className="text-lg font-bold text-[#0a1317] dark:text-white mt-0.5 m-0">
                   {selectedStopBoard.name_en || selectedStopBoard.name}
                 </h2>
               </div>
@@ -604,14 +767,14 @@ export default function CommuterSearch({ user, role }) {
                       data: selectedStopBoard,
                     })
                   }
-                  className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-amber-500 transition-colors"
+                  className="w-10 h-10 rounded-full bg-[#f1f4f7] dark:bg-[#142029] flex items-center justify-center text-[#5d6c7b] hover:text-[#f2a918] transition-colors"
                   aria-label="Pin bus stand"
                 >
                   <Star
                     size={16}
                     className={
                       isFavorite(selectedStopBoard.stopId || selectedStopBoard._id || selectedStopBoard.name)
-                        ? "fill-amber-400 text-amber-400"
+                        ? "fill-[#f7b928] text-[#f7b928]"
                         : ""
                     }
                   />
@@ -619,7 +782,7 @@ export default function CommuterSearch({ user, role }) {
                 <button
                   type="button"
                   onClick={() => setSelectedStopBoard(null)}
-                  className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-white"
+                  className="w-10 h-10 rounded-full bg-[#f1f4f7] dark:bg-[#142029] flex items-center justify-center text-[#5d6c7b]"
                   aria-label="Close stop board"
                 >
                   <X size={16} />
@@ -642,28 +805,28 @@ export default function CommuterSearch({ user, role }) {
                         id: dep.route.routeId || dep.route._id,
                       })
                     }
-                    className="w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-[#081020] border border-slate-200/70 dark:border-slate-800 hover:border-[#4a78d8] transition-colors text-left"
+                    className="w-full flex items-center justify-between gap-3 p-4 rounded-2xl bg-[#f1f4f7] dark:bg-[#142029] border border-[#dee3e9] dark:border-[#22303c] hover:border-[#0064e0] transition-colors text-left"
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                        <span className="px-2.5 py-0.5 rounded-full bg-white dark:bg-[#111b22] border border-[#ced0d4] dark:border-[#324250] text-[11px] font-bold text-[#0a1317] dark:text-white">
                           {dep.bus.busId}
                         </span>
-                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${getOccupancyColor(dep.occupancy)}`}>
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${getOccupancyColor(dep.occupancy)}`}>
                           <Users size={10} />
                           {dep.occupancy}
                         </span>
                       </div>
-                      <div className="font-semibold text-sm text-slate-900 dark:text-white mt-1 truncate">
+                      <div className="font-bold text-sm text-[#0a1317] dark:text-white mt-1.5 truncate">
                         {dep.route.name}
                       </div>
                     </div>
 
                     <div className="text-right shrink-0">
-                      <div className="text-base font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                      <div className="text-base font-bold text-[#31a24c] tabular-nums">
                         {dep.etaMins} min
                       </div>
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-[11px] text-[#5d6c7b] dark:text-[#9aa8b6]">
                         {dep.route.fareRange || "Track live"}
                       </div>
                     </div>
@@ -671,30 +834,30 @@ export default function CommuterSearch({ user, role }) {
                 ))}
               </div>
             ) : (
-              <div className="text-xs text-slate-500 py-4 text-center">
+              <div className="text-xs text-[#5d6c7b] py-4 text-center">
                 No upcoming buses matched for this stop right now.
               </div>
             )}
           </section>
         )}
 
-        {/* Search Results OR Favorites + Recent + Routes */}
-        {query.trim() ? (
+        {/* Quick Search Results OR Favorites + Recent + Routes */}
+        {searchMode === "quick" && query.trim() ? (
           <section className="space-y-2.5">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 px-1">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[#5d6c7b] px-1">
               {t("search.searchResults")}
             </h2>
             {searchResults.length > 0 ? (
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 {searchResults.map((item, idx) => (
                   <button
                     key={`${item.id}-${idx}`}
                     type="button"
                     onClick={() => handleSelect(item)}
-                    className="w-full flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#0d1526] border border-slate-200/80 dark:border-slate-800/80 hover:border-[#4a78d8]/60 dark:hover:border-[#82a7eb]/50 transition-all text-left group shadow-2xs"
+                    className="w-full flex items-center justify-between gap-3 p-4 rounded-2xl bg-white dark:bg-[#111b22] border border-[#dee3e9] dark:border-[#22303c] hover:border-[#0064e0] transition-colors text-left group"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-[#0b1f4d] dark:text-[#82a7eb] flex items-center justify-center shrink-0">
+                      <div className="w-10 h-10 rounded-full bg-[#f1f4f7] dark:bg-[#142029] text-[#0064e0] dark:text-[#3b8ef5] flex items-center justify-center shrink-0">
                         {item.type === "bus" ? (
                           <Bus size={18} />
                         ) : item.type === "stop" ? (
@@ -705,62 +868,57 @@ export default function CommuterSearch({ user, role }) {
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <h3 className="font-semibold text-sm text-slate-900 dark:text-white truncate m-0">
+                          <h3 className="font-bold text-sm text-[#0a1317] dark:text-white truncate m-0">
                             {item.title}
                           </h3>
                           {item.isLive && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 shrink-0">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#31a24c] text-white shrink-0">
                               Live
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5 m-0">
+                        <p className="text-xs text-[#5d6c7b] dark:text-[#9aa8b6] truncate mt-0.5 m-0">
                           {item.subtitle}
                         </p>
                       </div>
                     </div>
-                    <ChevronRight
-                      size={18}
-                      className="text-slate-400 group-hover:text-[#4a78d8] dark:group-hover:text-[#82a7eb] group-hover:translate-x-0.5 transition-all shrink-0"
-                    />
+                    <ChevronRight size={18} className="text-[#8595a4] shrink-0" />
                   </button>
                 ))}
               </div>
             ) : (
-              <div className="text-center bg-white dark:bg-[#0d1526] border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-8 text-slate-500 dark:text-slate-400 text-sm">
-                {t("search.noResults")} <span className="font-semibold text-slate-800 dark:text-slate-200">"{query}"</span>
+              <div className="text-center bg-white dark:bg-[#111b22] border border-[#dee3e9] dark:border-[#22303c] rounded-2xl p-8 text-[#5d6c7b] text-sm">
+                {t("search.noResults")} <span className="font-bold text-[#0a1317] dark:text-white">"{query}"</span>
               </div>
             )}
           </section>
         ) : (
           <div className="space-y-6">
-            {/* Pinned Favorites (1-Tap Daily Commute) */}
             {favorites.length > 0 && (
               <section className="space-y-2.5">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 px-1 flex items-center gap-1.5">
-                  <Star size={12} className="fill-amber-400 text-amber-400" />
+                <h2 className="text-xs font-bold uppercase tracking-wider text-[#5d6c7b] px-1 flex items-center gap-1.5">
+                  <Star size={12} className="fill-[#f7b928] text-[#f7b928]" />
                   <span>Pinned Routes & Stops</span>
                 </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {favorites.map((fav) => (
                     <div
                       key={`fav-${fav.id}`}
-                      className="flex items-center justify-between gap-2 p-3.5 rounded-2xl bg-white dark:bg-[#0d1526] border border-amber-200/80 dark:border-amber-800/40 shadow-2xs"
+                      className="flex items-center justify-between gap-2 p-4 rounded-2xl bg-white dark:bg-[#111b22] border border-[#f7b928]/60"
                     >
                       <button
                         type="button"
                         onClick={() => handleSelect(fav)}
                         className="flex items-center gap-3 min-w-0 flex-1 text-left"
                       >
-                        <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                          {fav.type === "stop" ? <MapPin size={16} /> : <RouteIcon size={16} />}
+                        <div className="w-9 h-9 rounded-full bg-[#f7b928]/20 text-[#0a1317] dark:text-[#f7b928] flex items-center justify-center shrink-0">
+                          {fav.type === "stop" ? <MapPin size={15} /> : <RouteIcon size={15} />}
                         </div>
                         <div className="min-w-0">
-                          <div className="font-semibold text-sm text-slate-900 dark:text-white truncate">
+                          <div className="font-bold text-sm text-[#0a1317] dark:text-white truncate">
                             {fav.title}
                           </div>
-                          <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                          <div className="text-xs text-[#5d6c7b] dark:text-[#9aa8b6] truncate">
                             {fav.subtitle}
                           </div>
                         </div>
@@ -768,7 +926,7 @@ export default function CommuterSearch({ user, role }) {
                       <button
                         type="button"
                         onClick={() => toggleFavorite(fav)}
-                        className="p-2 text-amber-400 hover:text-slate-400 transition-colors"
+                        className="p-2 text-[#f7b928] hover:text-[#8595a4]"
                         aria-label="Unpin"
                       >
                         <Star size={15} className="fill-current" />
@@ -779,48 +937,47 @@ export default function CommuterSearch({ user, role }) {
               </section>
             )}
 
-            {/* Recent Searches */}
             {recentSearches.length > 0 && (
               <section className="space-y-2.5">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 px-1">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-[#5d6c7b] px-1">
                   {t("search.recentSearches")}
                 </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {recentSearches.map((item, idx) => (
                     <button
                       key={`recent-${idx}`}
                       type="button"
                       onClick={() => handleSelect(item)}
-                      className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white dark:bg-[#0d1526] border border-slate-200/80 dark:border-slate-800/80 hover:border-[#4a78d8]/60 transition-all text-left group shadow-2xs"
+                      className="flex items-center justify-between gap-3 p-4 rounded-2xl bg-white dark:bg-[#111b22] border border-[#dee3e9] dark:border-[#22303c] hover:border-[#0064e0] transition-colors text-left"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0">
-                          <Clock size={16} />
+                        <div className="w-9 h-9 rounded-full bg-[#f1f4f7] dark:bg-[#142029] text-[#5d6c7b] flex items-center justify-center shrink-0">
+                          <Clock size={15} />
                         </div>
                         <div className="min-w-0">
-                          <div className="font-semibold text-sm text-slate-900 dark:text-white truncate">
+                          <div className="font-bold text-sm text-[#0a1317] dark:text-white truncate">
                             {item.title}
                           </div>
-                          <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                          <div className="text-xs text-[#5d6c7b] dark:text-[#9aa8b6] truncate">
                             {item.subtitle}
                           </div>
                         </div>
                       </div>
-                      <ChevronRight size={16} className="text-slate-400 shrink-0" />
+                      <ChevronRight size={16} className="text-[#8595a4] shrink-0" />
                     </button>
                   ))}
                 </div>
               </section>
             )}
 
-            {/* City & Intercity Routes */}
+            {/* Region Pill Filters & Corridors */}
             <section className="space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 m-0">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-1">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-[#5d6c7b] m-0">
                   {t("search.popularRoutes")}
                 </h2>
 
-                <div className="inline-flex bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200/70 dark:border-slate-800 self-start overflow-x-auto max-w-full no-scrollbar">
+                <div className="inline-flex items-center gap-1.5 overflow-x-auto max-w-full no-scrollbar">
                   {[
                     { id: "all", label: "All" },
                     { id: "himachal", label: "Himachal (HRTC)" },
@@ -831,10 +988,10 @@ export default function CommuterSearch({ user, role }) {
                       key={tab.id}
                       type="button"
                       onClick={() => setRouteFilter(tab.id)}
-                      className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors ${
                         routeFilter === tab.id
-                          ? "bg-white dark:bg-[#152036] text-[#0b1f4d] dark:text-[#82a7eb] shadow-2xs"
-                          : "text-slate-500 dark:text-slate-400"
+                          ? "bg-[#0a1317] text-white dark:bg-white dark:text-[#0a1317]"
+                          : "bg-white dark:bg-[#111b22] text-[#1c1e21] dark:text-[#f1f4f7] border border-[#ced0d4] dark:border-[#324250]"
                       }`}
                     >
                       {tab.label}
@@ -848,15 +1005,12 @@ export default function CommuterSearch({ user, role }) {
                   {[1, 2, 3, 4].map((n) => (
                     <div
                       key={n}
-                      className="h-24 rounded-2xl bg-white dark:bg-[#0d1526] border border-slate-200/80 dark:border-slate-800/80 p-4 animate-pulse"
-                    >
-                      <div className="h-4 w-2/3 bg-slate-200 dark:bg-slate-800 rounded mb-2" />
-                      <div className="h-3 w-1/2 bg-slate-100 dark:bg-slate-800/60 rounded" />
-                    </div>
+                      className="h-24 rounded-2xl bg-[#f1f4f7] dark:bg-[#142029] border border-[#dee3e9] dark:border-[#22303c] p-4 animate-pulse"
+                    />
                   ))}
                 </div>
               ) : filteredRoutes.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {filteredRoutes.map((r) => {
                     const liveRouteBuses = buses.filter((b) => b.routeId === r.routeId || b.routeId === r._id);
                     const stopCount = r.stops?.length || 0;
@@ -872,7 +1026,7 @@ export default function CommuterSearch({ user, role }) {
                     return (
                       <div
                         key={favId}
-                        className="flex items-center justify-between gap-2 p-4 rounded-2xl bg-white dark:bg-[#0d1526] border border-slate-200/80 dark:border-slate-800/80 hover:border-[#4a78d8]/60 dark:hover:border-[#82a7eb]/50 transition-all shadow-2xs"
+                        className="flex items-center justify-between gap-2 p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#111b22] border border-[#dee3e9] dark:border-[#22303c] hover:border-[#0064e0] transition-colors"
                       >
                         <button
                           type="button"
@@ -880,25 +1034,24 @@ export default function CommuterSearch({ user, role }) {
                           className="min-w-0 flex-1 text-left"
                         >
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-600 dark:text-slate-300">
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#f1f4f7] dark:bg-[#142029] text-[11px] font-bold text-[#0a1317] dark:text-white">
                               {r.routeId}
                             </span>
                             {r.busType && (
-                              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                              <span className="text-[11px] font-bold text-[#5d6c7b] dark:text-[#9aa8b6]">
                                 {r.busType}
                               </span>
                             )}
                             {liveRouteBuses.length > 0 && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold">
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                              <span className="px-2.5 py-0.5 rounded-full bg-[#31a24c] text-white text-[10px] font-bold">
                                 {liveRouteBuses.length} live
                               </span>
                             )}
                           </div>
-                          <div className="font-semibold text-sm text-slate-900 dark:text-white mt-1.5 truncate">
+                          <div className="font-bold text-[15px] text-[#0a1317] dark:text-white mt-2 truncate">
                             {r.name}
                           </div>
-                          <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                          <div className="text-xs text-[#5d6c7b] dark:text-[#9aa8b6] mt-0.5">
                             {r.fareRange || r.agency || "Transit"}
                             {r.frequency ? ` · ${r.frequency}` : ""}
                             {stopCount > 0 ? ` · ${stopCount} stops` : ""}
@@ -908,12 +1061,12 @@ export default function CommuterSearch({ user, role }) {
                         <button
                           type="button"
                           onClick={() => toggleFavorite(favObj)}
-                          className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-300 hover:text-amber-400 dark:text-slate-600 dark:hover:text-amber-400 transition-colors shrink-0"
+                          className="w-10 h-10 rounded-full bg-[#f1f4f7] dark:bg-[#142029] flex items-center justify-center text-[#8595a4] hover:text-[#f7b928] transition-colors shrink-0"
                           aria-label={`Pin ${r.name}`}
                         >
                           <Star
                             size={16}
-                            className={isFavorite(favId) ? "fill-amber-400 text-amber-400" : ""}
+                            className={isFavorite(favId) ? "fill-[#f7b928] text-[#f7b928]" : ""}
                           />
                         </button>
                       </div>
@@ -921,7 +1074,7 @@ export default function CommuterSearch({ user, role }) {
                   })}
                 </div>
               ) : (
-                <div className="text-center bg-white dark:bg-[#0d1526] border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-8 text-slate-500 text-xs">
+                <div className="text-center bg-white dark:bg-[#111b22] border border-[#dee3e9] dark:border-[#22303c] rounded-2xl p-8 text-[#5d6c7b] text-xs">
                   {t("search.noRecent")}
                 </div>
               )}
@@ -930,8 +1083,8 @@ export default function CommuterSearch({ user, role }) {
         )}
 
         <footer className="pt-2 pb-4 flex items-center justify-center">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 dark:bg-[#0d1526]/80 border border-slate-200/80 dark:border-slate-800/80 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#d7b354]" />
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#f1f4f7] dark:bg-[#142029] text-[11px] font-bold text-[#5d6c7b] dark:text-[#9aa8b6]">
+            <span className="w-2 h-2 rounded-full bg-[#f7b928]" />
             <span>{t("app.initiative")}</span>
           </span>
         </footer>

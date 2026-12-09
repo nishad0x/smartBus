@@ -143,52 +143,52 @@ export default function OperatorDemo() {
   useEffect(() => () => stop(), []);
 
   const inputClass =
-    "w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#081020] text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-[#4a78d8] focus:ring-2 focus:ring-[#4a78d8]/20 transition-all";
+    "w-full h-11 px-3.5 rounded-lg border border-[#ced0d4] dark:border-[#324250] bg-white dark:bg-[#0a1317] text-sm font-medium text-[#1c1e21] dark:text-white focus:outline-none focus:border-2 focus:border-[#1876f2]";
 
   return (
-    <div className="min-h-dvh bg-[#f8fafc] dark:bg-[#060b16] flex flex-col font-sans text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="min-h-dvh bg-white dark:bg-[#0a1317] flex flex-col font-sans text-[#1c1e21] dark:text-[#f1f4f7] transition-colors">
       <GovHeader
         onToggleTheme={toggleTheme}
         themeLabel={theme === "dark" ? "night" : "day"}
       />
 
-      <main className="page-enter flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-5">
+      <main className="page-enter flex-1 w-full max-w-[1040px] mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-5">
         <div className="flex items-center justify-between gap-3">
           <Link
             to="/track"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-[#0d1526] border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 no-underline hover:no-underline"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white dark:bg-[#111b22] border border-[#ced0d4] dark:border-[#324250] text-xs font-bold text-[#1c1e21] dark:text-white no-underline hover:no-underline"
           >
             <ArrowLeft size={14} />
             <span>Back to Live View</span>
           </Link>
 
           <span
-            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold ${
+            className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold ${
               isSharing
-                ? "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60"
-                : "bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
+                ? "bg-[#31a24c] text-white"
+                : "bg-[#f1f4f7] dark:bg-[#142029] text-[#5d6c7b] dark:text-[#9aa8b6]"
             }`}
           >
             <span
               className={`w-2 h-2 rounded-full ${
-                isSharing ? "bg-emerald-500 animate-pulse" : "bg-slate-400"
+                isSharing ? "bg-white animate-pulse" : "bg-[#8595a4]"
               }`}
             />
             {isSharing ? "GPS Live" : "GPS Paused"}
           </span>
         </div>
 
-        <section className="bg-white dark:bg-[#0d1526] rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs overflow-hidden">
-          <div className="px-5 sm:px-7 py-5 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-4">
+        <section className="bg-white dark:bg-[#111b22] rounded-[32px] border border-[#dee3e9] dark:border-[#22303c] overflow-hidden">
+          <div className="px-5 sm:px-7 py-5 border-b border-[#dee3e9] dark:border-[#22303c] flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-blue-50 dark:bg-blue-950/50 text-[#0b1f4d] dark:text-[#82a7eb] flex items-center justify-center shrink-0">
-                <Bus size={22} />
+              <div className="w-11 h-11 rounded-full bg-[#f1f4f7] dark:bg-[#142029] text-[#0064e0] dark:text-[#3b8ef5] flex items-center justify-center shrink-0">
+                <Bus size={20} />
               </div>
               <div>
-                <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white m-0">
+                <h1 className="heading-editorial text-[20px] sm:text-[24px] font-medium text-[#0a1317] dark:text-white m-0">
                   Driver Console
                 </h1>
-                <p className="text-xs text-slate-500 dark:text-slate-400 m-0">
+                <p className="text-xs text-[#5d6c7b] dark:text-[#9aa8b6] m-0">
                   Started {sessionStartTime} · {status}
                   {gpsAccuracy !== null ? ` (±${gpsAccuracy}m)` : ""}
                   {sending ? " · Updating..." : ""}
@@ -200,7 +200,7 @@ export default function OperatorDemo() {
           <div className="p-5 sm:p-7 space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-[#1c1e21] dark:text-[#f1f4f7] mb-1.5">
                   Bus ID
                 </label>
                 <input
@@ -212,7 +212,7 @@ export default function OperatorDemo() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-[#1c1e21] dark:text-[#f1f4f7] mb-1.5">
                   Assigned Route
                 </label>
                 <select
@@ -229,7 +229,7 @@ export default function OperatorDemo() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-[#1c1e21] dark:text-[#f1f4f7] mb-1.5">
                   Trip Direction
                 </label>
                 <select
@@ -243,13 +243,13 @@ export default function OperatorDemo() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-[#1c1e21] dark:text-[#f1f4f7] mb-1.5">
                   Speed (km/h)
                 </label>
                 <div className="relative">
                   <Gauge
                     size={15}
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5d6c7b] pointer-events-none"
                   />
                   <input
                     type="number"
@@ -262,10 +262,9 @@ export default function OperatorDemo() {
               </div>
             </div>
 
-            {/* Crowd / Occupancy Selector + Trip Status */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-[#1c1e21] dark:text-[#f1f4f7] mb-1.5">
                   <span className="inline-flex items-center gap-1.5">
                     <Users size={13} />
                     Crowd / Seat Availability
@@ -277,14 +276,10 @@ export default function OperatorDemo() {
                       key={occ}
                       type="button"
                       onClick={() => setOccupancy(occ)}
-                      className={`py-2.5 px-2 rounded-xl text-xs font-semibold border transition-colors ${
+                      className={`py-2.5 px-2 rounded-lg text-xs font-bold border transition-colors ${
                         occupancy === occ
-                          ? occ === "Crowded"
-                            ? "bg-rose-600 text-white border-rose-600"
-                            : occ === "Filling Fast"
-                            ? "bg-amber-500 text-white border-amber-500"
-                            : "bg-emerald-600 text-white border-emerald-600"
-                          : "bg-slate-50 dark:bg-[#081020] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"
+                          ? "bg-white dark:bg-[#142029] text-[#0143b5] dark:text-[#3b8ef5] border-2 border-[#0143b5] dark:border-[#1876f2]"
+                          : "bg-white dark:bg-[#0a1317] text-[#1c1e21] dark:text-[#f1f4f7] border border-[#ced0d4] dark:border-[#324250]"
                       }`}
                     >
                       {occ}
@@ -294,7 +289,7 @@ export default function OperatorDemo() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-[#1c1e21] dark:text-[#f1f4f7] mb-1.5">
                   Trip Status
                 </label>
                 <select
@@ -314,7 +309,7 @@ export default function OperatorDemo() {
                 type="button"
                 onClick={start}
                 disabled={isSharing}
-                className="h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-semibold text-sm shadow-sm transition-colors flex items-center justify-center gap-2.5"
+                className="h-13 rounded-full bg-[#0064e0] active:bg-[#0457cb] disabled:bg-[#bcc0c4] text-white font-bold text-sm transition-colors flex items-center justify-center gap-2.5"
               >
                 <Radio size={18} className={isSharing ? "animate-pulse" : ""} />
                 <span>{isSharing ? "Broadcasting Live GPS" : "Start Live GPS"}</span>
@@ -324,37 +319,37 @@ export default function OperatorDemo() {
                 type="button"
                 onClick={stop}
                 disabled={!isSharing}
-                className="h-14 rounded-2xl bg-rose-600 hover:bg-rose-700 disabled:opacity-40 text-white font-semibold text-sm shadow-sm transition-colors flex items-center justify-center gap-2.5"
+                className="h-13 rounded-full bg-[#e41e3f] disabled:bg-[#bcc0c4] text-white font-bold text-sm transition-colors flex items-center justify-center gap-2.5"
               >
-                <Square size={16} />
+                <Square size={15} />
                 <span>Stop Broadcasting</span>
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#dee3e9] dark:border-[#22303c]">
               <button
                 type="button"
                 onClick={handleAnnounce}
-                className="h-12 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-semibold text-xs transition-colors flex items-center justify-center gap-2"
+                className="h-11 rounded-full bg-[#f1f4f7] dark:bg-[#142029] text-[#0a1317] dark:text-white font-bold text-xs transition-colors flex items-center justify-center gap-2"
               >
-                <Megaphone size={16} className="text-[#4a78d8] dark:text-[#82a7eb]" />
+                <Megaphone size={15} className="text-[#0064e0]" />
                 <span>Announce Next Stop</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setShowDelayModal(true)}
-                className="h-12 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 font-semibold text-xs transition-colors flex items-center justify-center gap-2"
+                className="h-11 rounded-full bg-[#f7b928] text-[#0a1317] font-bold text-xs transition-colors flex items-center justify-center gap-2"
               >
-                <AlertTriangle size={16} />
+                <AlertTriangle size={15} />
                 <span>Report Route Delay</span>
               </button>
             </div>
 
             {(err || geoErrTooltip) && (
-              <div className="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 rounded-2xl p-4 flex items-start gap-3">
-                <AlertTriangle size={18} className="text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
-                <div className="text-xs font-medium text-rose-800 dark:text-rose-300">
+              <div className="bg-[#f0284a]/5 border border-[#f0284a] rounded-xl p-4 flex items-start gap-3">
+                <AlertTriangle size={18} className="text-[#f0284a] shrink-0 mt-0.5" />
+                <div className="text-xs font-bold text-[#f0284a]">
                   {err || geoErrTooltip}
                 </div>
               </div>
@@ -364,24 +359,24 @@ export default function OperatorDemo() {
       </main>
 
       {toastMsg && (
-        <div className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[999] bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-medium max-w-[90vw]">
-          <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
+        <div className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[999] bg-[#0a1317] text-white px-5 py-3 rounded-full flex items-center gap-2.5 text-xs font-bold max-w-[90vw]">
+          <CheckCircle2 size={16} className="text-[#31a24c] shrink-0" />
           <span>{toastMsg}</span>
         </div>
       )}
 
       {showDelayModal && (
-        <div className="fixed inset-0 z-[999] flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
-          <div className="bg-white dark:bg-[#0d1526] border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden">
-            <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 flex items-center justify-center">
+        <div className="fixed inset-0 z-[999] flex items-center justify-center bg-[#0a1317]/60 p-4">
+          <div className="bg-white dark:bg-[#111b22] border border-[#dee3e9] dark:border-[#22303c] rounded-[24px] w-full max-w-sm overflow-hidden">
+            <div className="p-5 border-b border-[#dee3e9] dark:border-[#22303c] flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-[#f7b928] text-[#0a1317] flex items-center justify-center">
                 <AlertTriangle size={18} />
               </div>
               <div>
-                <h3 className="m-0 text-sm font-bold text-slate-900 dark:text-white">
+                <h3 className="m-0 text-sm font-bold text-[#0a1317] dark:text-white">
                   Report Delay
                 </h3>
-                <p className="m-0 text-xs text-slate-500 dark:text-slate-400">
+                <p className="m-0 text-xs text-[#5d6c7b] dark:text-[#9aa8b6]">
                   Notify commuters on this route
                 </p>
               </div>
@@ -392,10 +387,10 @@ export default function OperatorDemo() {
                 {["Traffic", "Mechanical", "Weather", "Roadblock"].map((r) => (
                   <label
                     key={r}
-                    className={`flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer text-xs font-semibold transition-colors ${
+                    className={`flex items-center gap-2.5 p-3 rounded-lg border cursor-pointer text-xs font-bold transition-colors ${
                       delayReason === r
-                        ? "bg-amber-50 dark:bg-amber-950/30 border-amber-500 text-amber-800 dark:text-amber-300"
-                        : "bg-slate-50 dark:bg-[#081020] border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
+                        ? "bg-white dark:bg-[#142029] border-2 border-[#0143b5] text-[#0a1317] dark:text-white"
+                        : "bg-white dark:bg-[#0a1317] border-[#ced0d4] dark:border-[#324250] text-[#1c1e21] dark:text-[#f1f4f7]"
                     }`}
                   >
                     <input
@@ -404,7 +399,7 @@ export default function OperatorDemo() {
                       value={r}
                       checked={delayReason === r}
                       onChange={(e) => setDelayReason(e.target.value)}
-                      className="accent-amber-600"
+                      className="accent-[#0064e0]"
                     />
                     <span>{r}</span>
                   </label>
@@ -414,14 +409,14 @@ export default function OperatorDemo() {
               <div className="flex gap-2.5 justify-end">
                 <button
                   type="button"
-                  className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
+                  className="px-5 py-2.5 rounded-full text-xs font-bold bg-[#f1f4f7] dark:bg-[#142029] text-[#1c1e21] dark:text-white"
                   onClick={() => setShowDelayModal(false)}
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
-                  className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white transition-colors"
+                  className="px-5 py-2.5 rounded-full text-xs font-bold bg-[#0064e0] active:bg-[#0457cb] text-white"
                   onClick={handleReportDelayConfirm}
                 >
                   Send Update

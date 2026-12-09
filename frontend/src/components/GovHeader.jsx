@@ -84,50 +84,50 @@ export default function GovHeader({
   const trackTarget = isAuthed && role !== "commuter" ? "/dashboard" : "/track";
 
   const navLinkClass = ({ isActive }) =>
-    `flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors no-underline hover:no-underline ${
+    `inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-bold tracking-[-0.14px] transition-colors no-underline hover:no-underline ${
       isActive
-        ? "bg-[#0b1f4d] !text-white dark:bg-[#82a7eb] dark:!text-[#060b16] shadow-sm"
-        : "!text-slate-600 hover:!text-slate-900 hover:bg-white/70 dark:!text-slate-300 dark:hover:!text-white dark:hover:bg-slate-800/70"
+        ? "bg-[#0a1317] !text-white dark:bg-white dark:!text-[#0a1317]"
+        : "bg-white !text-[#1c1e21] border border-[#ced0d4] dark:bg-[#111b22] dark:!text-[#f1f4f7] dark:border-[#324250]"
     }`;
 
   return (
     <header
-      className="sticky top-0 z-50 w-full bg-white/90 dark:bg-[#081020]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 transition-colors"
+      className="sticky top-0 z-50 w-full bg-white dark:bg-[#0a1317] border-b border-[#dee3e9] dark:border-[#22303c] transition-colors"
       role="banner"
     >
-      <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <div className="max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
         {/* Brand & Drawer Toggle */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           {isAuthed && (
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event("smartbus:toggle-sidebar"))}
-              className="w-10 h-10 -ml-1.5 flex items-center justify-center text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors focus:outline-none"
+              className="w-10 h-10 -ml-1 flex items-center justify-center text-[#1c1e21] dark:text-[#f1f4f7] bg-[#f1f4f7] dark:bg-[#142029] rounded-full transition-colors focus:outline-none"
               aria-label="Open navigation menu"
             >
-              <Menu size={20} strokeWidth={2.2} />
+              <Menu size={18} strokeWidth={2.2} />
             </button>
           )}
 
           <Link
-            to={trackTarget}
+            to="/welcome"
             className="flex items-center gap-2.5 group focus:outline-none no-underline hover:no-underline"
           >
-            <SmartBusLogo className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl shadow-sm transition-transform duration-200 group-hover:scale-105 shrink-0" />
+            <SmartBusLogo className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl shrink-0" />
             <div className="flex flex-col leading-none">
               <div className="flex items-center text-[20px] sm:text-[22px] tracking-tight">
-                <span className="font-bold text-[#06335e] dark:text-[#f1f5f9]">smart</span>
-                <span className="font-bold text-[#4a78d8] dark:text-[#82a7eb]">Bus</span>
+                <span className="font-bold text-[#0a1317] dark:text-white">smart</span>
+                <span className="font-bold text-[#0064e0] dark:text-[#3b8ef5]">Bus</span>
               </div>
-              <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500 dark:text-slate-400 tracking-tight mt-0.5">
+              <span className="text-[10px] sm:text-[11px] font-semibold text-[#5d6c7b] dark:text-[#9aa8b6] tracking-tight mt-0.5">
                 @HimachalPradesh
               </span>
             </div>
           </Link>
         </div>
 
-        {/* Desktop Minimal Pill Nav */}
-        <nav className="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-900/90 p-1 rounded-full border border-slate-200/80 dark:border-slate-800">
+        {/* Desktop Pill Tab Navigation */}
+        <nav className="hidden md:flex items-center gap-2" aria-label="Main Navigation">
           <NavLink to={trackTarget} className={navLinkClass}>
             <Navigation size={14} />
             <span>{t("nav.track")}</span>
@@ -150,11 +150,11 @@ export default function GovHeader({
           )}
         </nav>
 
-        {/* Right Utility Actions */}
+        {/* Right Circular Controls + Cobalt Action */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {!isOnline ? (
             <span
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/60"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#f7b928] text-[#0a1317]"
               title="Offline mode active"
             >
               <WifiOff size={12} />
@@ -162,7 +162,7 @@ export default function GovHeader({
             </span>
           ) : dataSaver ? (
             <span
-              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/60"
+              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#31a24c] text-white"
               title="Low-data mode active"
             >
               <Zap size={12} />
@@ -170,55 +170,55 @@ export default function GovHeader({
             </span>
           ) : null}
 
-          {/* Service Notices + Helpline */}
+          {/* Service Notices */}
           <div className="relative" ref={noticesRef}>
             <button
               type="button"
               onClick={handleNoticesClick}
-              className="relative w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70 rounded-xl transition-colors focus:outline-none"
+              className="relative w-10 h-10 flex items-center justify-center text-[#1c1e21] dark:text-[#f1f4f7] bg-[#f1f4f7] active:bg-[#dee3e9] dark:bg-[#142029] rounded-full transition-colors focus:outline-none"
               aria-label={t("nav.notices")}
               title={t("nav.notices")}
             >
-              <Bell size={18} strokeWidth={2} />
+              <Bell size={17} strokeWidth={2} />
               {effectiveNoticesCount > 0 && (
-                <span className="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white dark:ring-[#081020]" />
+                <span className="absolute top-2 right-2 w-2 h-2 bg-[#e41e3f] rounded-full ring-2 ring-white dark:ring-[#0a1317]" />
               )}
             </button>
 
             {noticesOpen && (
-              <div className="absolute right-0 mt-2 w-72 sm:w-80 bg-white dark:bg-[#0d1526] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl z-50 overflow-hidden">
-                <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-900 dark:text-white">
+              <div className="absolute right-0 mt-2 w-72 sm:w-80 bg-white dark:bg-[#111b22] border border-[#dee3e9] dark:border-[#25333f] rounded-2xl shadow-[0_1px_4px_rgba(20,22,26,0.2)] z-50 overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#dee3e9] dark:border-[#25333f] flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#0a1317] dark:text-white">
                     {t("nav.notices")}
                   </span>
                   <button
                     type="button"
                     onClick={() => setNoticesOpen(false)}
-                    className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg"
+                    className="p-1 text-[#5d6c7b] hover:text-[#0a1317] dark:hover:text-white rounded-full"
                     aria-label="Close notices"
                   >
                     <X size={14} />
                   </button>
                 </div>
-                <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-64 overflow-y-auto">
+                <div className="divide-y divide-[#dee3e9] dark:divide-[#25333f] max-h-64 overflow-y-auto">
                   {PUBLIC_NOTICES.map((n) => (
                     <div key={n.id} className="p-3.5 text-left">
-                      <div className="text-xs font-semibold text-slate-900 dark:text-white mb-1">
+                      <div className="text-xs font-bold text-[#0a1317] dark:text-white mb-1">
                         {n.title}
                       </div>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed m-0">
+                      <p className="text-xs text-[#5d6c7b] dark:text-[#9aa8b6] leading-relaxed m-0">
                         {n.message}
                       </p>
                     </div>
                   ))}
                 </div>
-                <div className="px-4 py-2.5 bg-slate-50 dark:bg-[#081020] border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                  <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                    Transit Support
+                <div className="px-4 py-2.5 bg-[#f1f4f7] dark:bg-[#142029] border-t border-[#dee3e9] dark:border-[#25333f] flex items-center justify-between">
+                  <span className="text-[11px] font-medium text-[#5d6c7b] dark:text-[#9aa8b6]">
+                    Transit Helpline
                   </span>
                   <a
                     href="tel:1073"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0b1f4d] dark:text-[#82a7eb] hover:underline"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0064e0] dark:text-[#3b8ef5] hover:underline"
                   >
                     <Phone size={12} />
                     <span>{t("app.helpline")}: 1073</span>
@@ -233,11 +233,11 @@ export default function GovHeader({
             <button
               type="button"
               onClick={() => setLangOpen((prev) => !prev)}
-              className="h-9 sm:h-10 px-2.5 flex items-center gap-1.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors focus:outline-none"
+              className="h-10 px-3 flex items-center gap-1.5 rounded-full text-xs font-bold text-[#1c1e21] dark:text-[#f1f4f7] bg-[#f1f4f7] active:bg-[#dee3e9] dark:bg-[#142029] transition-colors focus:outline-none"
               aria-expanded={langOpen}
               aria-label="Select Language"
             >
-              <Globe size={15} className="text-slate-500 dark:text-slate-400" />
+              <Globe size={15} className="text-[#5d6c7b] dark:text-[#9aa8b6]" />
               <span>{currentLangObj.short}</span>
               <ChevronDown
                 size={13}
@@ -246,16 +246,16 @@ export default function GovHeader({
             </button>
 
             {langOpen && (
-              <div className="absolute right-0 mt-2 w-40 bg-white dark:bg-[#0d1526] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl py-1.5 z-50">
+              <div className="absolute right-0 mt-2 w-40 bg-white dark:bg-[#111b22] border border-[#dee3e9] dark:border-[#25333f] rounded-2xl shadow-[0_1px_4px_rgba(20,22,26,0.2)] py-1.5 z-50">
                 {LANGUAGES.map((lang) => (
                   <button
                     key={lang.code}
                     type="button"
                     onClick={() => setLang(lang.code)}
-                    className={`w-full text-left px-4 py-2.5 text-xs font-semibold flex items-center justify-between transition-colors ${
+                    className={`w-full text-left px-4 py-2.5 text-xs font-bold flex items-center justify-between transition-colors ${
                       currentLang === lang.code
-                        ? "text-[#4a78d8] dark:text-[#82a7eb] bg-blue-50/70 dark:bg-blue-950/30"
-                        : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                        ? "text-[#0064e0] dark:text-[#3b8ef5] bg-[#f1f4f7] dark:bg-[#19252e]"
+                        : "text-[#1c1e21] dark:text-[#f1f4f7]"
                     }`}
                   >
                     <span>{lang.label}</span>
@@ -269,19 +269,19 @@ export default function GovHeader({
           {/* Theme Toggle */}
           <button
             type="button"
-            className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-xl text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors focus:outline-none"
+            className="w-10 h-10 flex items-center justify-center rounded-full text-[#1c1e21] dark:text-[#f1f4f7] bg-[#f1f4f7] active:bg-[#dee3e9] dark:bg-[#142029] transition-colors focus:outline-none"
             onClick={onToggleTheme}
             aria-label="Toggle theme"
             title={themeLabel === "night" ? t("app.day") : t("app.night")}
           >
             {themeLabel === "night" ? (
-              <Sun size={18} className="text-amber-400" />
+              <Sun size={17} className="text-[#f7b928]" />
             ) : (
-              <Moon size={18} className="text-slate-600" />
+              <Moon size={17} className="text-[#1c1e21]" />
             )}
           </button>
 
-          {/* Auth Action */}
+          {/* Auth Pill CTA */}
           {isAuthed ? (
             <button
               type="button"
@@ -289,19 +289,19 @@ export default function GovHeader({
                 await logout();
                 nav("/welcome");
               }}
-              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold text-slate-600 hover:text-rose-600 hover:bg-rose-50 dark:text-slate-300 dark:hover:text-rose-400 dark:hover:bg-rose-950/30 transition-colors"
+              className="hidden sm:inline-flex items-center gap-1.5 h-10 px-4 rounded-full text-xs font-bold text-[#e41e3f] bg-[#f1f4f7] dark:bg-[#142029] transition-colors"
               title={t("app.logout")}
             >
-              <LogOut size={15} />
+              <LogOut size={14} />
               <span>{t("app.logout")}</span>
             </button>
           ) : (
             <Link
               to="/login"
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 sm:px-4 rounded-xl bg-[#0b1f4d] hover:bg-[#193268] dark:bg-[#4a78d8] dark:hover:bg-[#5c89e6] !text-white text-xs font-semibold shadow-sm transition-colors no-underline hover:no-underline"
+              className="inline-flex items-center gap-1.5 h-10 px-4 sm:px-5 rounded-full bg-[#0064e0] active:bg-[#0457cb] !text-white text-[13px] font-bold tracking-[-0.14px] transition-colors no-underline hover:no-underline"
             >
               <LogIn size={14} />
-              <span>{t("app.login")}</span>
+              <span className="hidden sm:inline">{t("app.login")}</span>
             </Link>
           )}
         </div>

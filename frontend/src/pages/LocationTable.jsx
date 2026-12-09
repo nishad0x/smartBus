@@ -13,7 +13,8 @@ import {
   Star,
   ArrowLeftRight,
   Users,
-  MessageCircle
+  MessageCircle,
+  RefreshCw
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import useNetworkStatus from "../hooks/useNetworkStatus";
@@ -31,13 +32,9 @@ function formatFreshness(ts) {
 }
 
 function occupancyBadge(occ) {
-  if (occ === "Crowded" || occ === "High") {
-    return "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300";
-  }
-  if (occ === "Filling Fast" || occ === "Medium") {
-    return "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300";
-  }
-  return "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300";
+  if (occ === "Crowded" || occ === "High") return "bg-[#e41e3f] text-white";
+  if (occ === "Filling Fast" || occ === "Medium") return "bg-[#f2a918] text-white";
+  return "bg-[#31a24c] text-white";
 }
 
 export default function LocationTable({
@@ -45,13 +42,14 @@ export default function LocationTable({
   allRoutes = [],
   allStops = [],
   allBuses = [],
+  initialDirection = "outbound",
   isFavorite,
   onToggleFavorite
 }) {
   const { t } = useTranslation();
   const { isOnline, dataSaver } = useNetworkStatus();
 
-  const [direction, setDirection] = useState("outbound"); // 'outbound' | 'return'
+  const [direction, setDirection] = useState(initialDirection);
   const [selectedBusId, setSelectedBusId] = useState(
     trackingData.type === "bus" ? trackingData.data?.busId : null
   );
@@ -59,6 +57,7 @@ export default function LocationTable({
   const [viewMode, setViewMode] = useState("timeline");
   const [toastMsg, setToastMsg] = useState("");
   const [lastPingAt, setLastPingAt] = useState(() => Date.now());
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const [alarms, setAlarms] = useState(() => {
     try {
@@ -196,6 +195,15 @@ export default function LocationTable({
     return () => clearInterval(interval);
   }, [routeStops.length, activeRoute, activeBus?.stopIndex, dataSaver, triggerNotification]);
 
+  const handleManualRefresh = () => {
+    setIsRefreshing(true);
+    setTimeout(() => {
+      setLastPingAt(Date.now());
+      setIsRefreshing(false);
+      showToast("Live ETA synced");
+    }, 350);
+  };
+
   const toggleAlarm = async (stopId, stopName, targetIndex) => {
     if ("Notification" in window && Notification.permission === "default") {
       await Notification.requestPermission().catch(() => {});
@@ -228,7 +236,7 @@ export default function LocationTable({
 
   if (!activeRoute) {
     return (
-      <div className="text-center p-8 bg-white dark:bg-[#0d1526] rounded-2xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 text-sm">
+      <div className="text-center p-8 bg-white dark:bg-[#111b22] rounded-2xl border border-[#dee3e9] dark:border-[#22303c] text-[#5d6c7b] text-sm">
         Unable to load route details. Please return and select another route.
       </div>
     );
@@ -289,25 +297,25 @@ export default function LocationTable({
   const pinned = isFavorite ? isFavorite(activeRouteId) : false;
 
   return (
-    <div className="w-full space-y-4">
+    <div className="w-full space-y-4 pb-16 md:pb-4">
       {toastMsg && (
-        <div className="bg-slate-900 dark:bg-slate-800 text-white rounded-2xl px-4 py-3 flex items-center gap-2.5 text-xs font-medium shadow-lg">
-          <CheckCircle2 size={16} className="text-emerald-400 shrink-0" />
+        <div className="bg-[#0a1317] text-white rounded-full px-5 py-3 flex items-center gap-2.5 text-xs font-bold">
+          <CheckCircle2 size={16} className="text-[#31a24c] shrink-0" />
           <span>{toastMsg}</span>
         </div>
       )}
 
       {globalAlarm && activeStopsAway > 0 && (
-        <div className="bg-[#0b1f4d] dark:bg-[#152852] border border-[#d7b354]/40 text-white rounded-2xl p-4 flex items-center justify-between gap-3 shadow-sm">
+        <div className="bg-[#0a1317] text-white rounded-2xl p-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#d7b354]/20 text-[#d7b354] flex items-center justify-center shrink-0">
-              <BellRing size={18} />
+            <div className="w-9 h-9 rounded-full bg-[#f7b928] text-[#0a1317] flex items-center justify-center shrink-0">
+              <BellRing size={17} />
             </div>
             <div className="min-w-0">
               <div className="text-xs font-bold truncate">
                 {t("tracking.alertSet")}: {globalAlarm.stopName}
               </div>
-              <div className="text-[11px] text-blue-100/80">
+              <div className="text-[11px] text-white/75">
                 {activeStopsAway} stop{activeStopsAway > 1 ? "s" : ""} away
               </div>
             </div>
@@ -315,35 +323,35 @@ export default function LocationTable({
           <button
             type="button"
             onClick={() => toggleAlarm(globalAlarm.stopId, globalAlarm.stopName, globalAlarm.stopIndex)}
-            className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white shrink-0"
+            className="text-xs font-bold px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white shrink-0"
           >
             Cancel
           </button>
         </div>
       )}
 
-      <section className="bg-white dark:bg-[#0d1526] rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs overflow-hidden">
-        <div className="px-5 sm:px-6 pt-5 pb-4 border-b border-slate-100 dark:border-slate-800/80 flex items-start justify-between gap-3">
+      <section className="bg-white dark:bg-[#111b22] rounded-[32px] border border-[#dee3e9] dark:border-[#22303c] overflow-hidden">
+        <div className="px-5 sm:px-7 pt-6 pb-4 border-b border-[#dee3e9] dark:border-[#22303c] flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap mb-1.5">
-              <span className="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-bold">
+            <div className="flex items-center gap-2 flex-wrap mb-2">
+              <span className="px-3 py-0.5 rounded-full bg-[#f1f4f7] dark:bg-[#142029] text-[#0a1317] dark:text-white text-[11px] font-bold">
                 {activeBus?.busId || activeRouteId}
               </span>
-              <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${occupancyBadge(occupancy)}`}>
+              <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${occupancyBadge(occupancy)}`}>
                 <Users size={11} />
                 {occupancy}
               </span>
               {activeRoute.fareRange && (
-                <span className="px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/50 text-[#0b1f4d] dark:text-[#82a7eb] text-[11px] font-semibold">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#f1f4f7] dark:bg-[#142029] text-[#0064e0] dark:text-[#3b8ef5] text-[11px] font-bold">
                   {activeRoute.fareRange}
                 </span>
               )}
             </div>
 
-            <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white m-0 leading-snug">
+            <h1 className="heading-editorial text-[20px] sm:text-[26px] font-medium text-[#0a1317] dark:text-white m-0 leading-snug">
               {activeRoute.name}
             </h1>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-2 flex-wrap">
+            <div className="text-xs text-[#5d6c7b] dark:text-[#9aa8b6] mt-1 flex items-center gap-2 flex-wrap">
               <span>{activeRoute.busType || activeRoute.agency || "Public Transit"}</span>
               {activeRoute.frequency && <span>· {activeRoute.frequency}</span>}
               <span>· {formatFreshness(activeBus?.timestamp || lastPingAt)}</span>
@@ -351,6 +359,15 @@ export default function LocationTable({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleManualRefresh}
+              className="w-10 h-10 rounded-full bg-[#f1f4f7] dark:bg-[#142029] flex items-center justify-center text-[#1c1e21] dark:text-white"
+              aria-label="Refresh telemetry"
+              title="Refresh live status"
+            >
+              <RefreshCw size={15} className={isRefreshing ? "animate-spin" : ""} />
+            </button>
             {onToggleFavorite && (
               <button
                 type="button"
@@ -363,17 +380,16 @@ export default function LocationTable({
                     data: activeRoute,
                   })
                 }
-                className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-200 transition-colors"
+                className="w-10 h-10 rounded-full bg-[#f1f4f7] dark:bg-[#142029] flex items-center justify-center text-[#5d6c7b] transition-colors"
                 aria-label="Pin route"
-                title="Pin to Home"
               >
-                <Star size={15} className={pinned ? "fill-amber-400 text-amber-400" : ""} />
+                <Star size={15} className={pinned ? "fill-[#f7b928] text-[#f7b928]" : ""} />
               </button>
             )}
             <button
               type="button"
               onClick={handleWhatsAppShare}
-              className="w-9 h-9 sm:w-auto sm:px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors"
+              className="w-10 h-10 sm:w-auto sm:px-4 rounded-full bg-[#31a24c] text-white flex items-center justify-center gap-1.5 text-xs font-bold transition-colors"
               title="Share on WhatsApp"
             >
               <MessageCircle size={15} />
@@ -382,76 +398,75 @@ export default function LocationTable({
             <button
               type="button"
               onClick={handleShare}
-              className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-colors"
+              className="w-10 h-10 rounded-full bg-[#f1f4f7] dark:bg-[#142029] text-[#1c1e21] dark:text-white flex items-center justify-center transition-colors"
               aria-label="Share trip link"
               title={t("tracking.shareTrip")}
             >
-              <Share2 size={14} />
+              <Share2 size={15} />
             </button>
           </div>
         </div>
 
-        {/* Multi-Bus Switcher + Direction Switch */}
-        {(routeBuses.length > 1 || routeStops.length > 1) && (
-          <div className="px-5 sm:px-6 py-3 bg-slate-50/70 dark:bg-[#081020]/70 border-b border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2.5">
-            {routeBuses.length > 1 ? (
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                <span className="text-[11px] font-semibold text-slate-400 mr-1">Active buses:</span>
-                {routeBuses.map((b) => (
-                  <button
-                    key={b.busId}
-                    type="button"
-                    onClick={() => {
-                      setSelectedBusId(b.busId);
-                      if (b.direction) setDirection(b.direction);
-                    }}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-                      activeBus?.busId === b.busId
-                        ? "bg-[#0b1f4d] text-white dark:bg-[#4a78d8]"
-                        : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
-                    }`}
-                  >
-                    {b.busId}
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                Towards <span className="font-semibold text-slate-800 dark:text-slate-200">{routeStops[routeStops.length - 1]?.name}</span>
-              </div>
-            )}
+        {/* Multi-Bus Switcher + Direction Toggle */}
+        <div className="px-5 sm:px-7 py-3 bg-[#f1f4f7] dark:bg-[#142029] border-b border-[#dee3e9] dark:border-[#22303c] flex flex-wrap items-center justify-between gap-2.5">
+          {routeBuses.length > 1 ? (
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <span className="text-[11px] font-bold text-[#5d6c7b] mr-1">Active buses:</span>
+              {routeBuses.map((b) => (
+                <button
+                  key={b.busId}
+                  type="button"
+                  onClick={() => {
+                    setSelectedBusId(b.busId);
+                    if (b.direction) setDirection(b.direction);
+                  }}
+                  className={`px-3 py-1 rounded-full text-xs font-bold transition-colors whitespace-nowrap ${
+                    activeBus?.busId === b.busId
+                      ? "bg-[#0a1317] text-white dark:bg-white dark:text-[#0a1317]"
+                      : "bg-white dark:bg-[#111b22] border border-[#ced0d4] dark:border-[#324250] text-[#1c1e21] dark:text-[#f1f4f7]"
+                  }`}
+                >
+                  {b.busId}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="text-xs font-medium text-[#5d6c7b] dark:text-[#9aa8b6]">
+              Towards <span className="font-bold text-[#0a1317] dark:text-white">{routeStops[routeStops.length - 1]?.name}</span>
+            </div>
+          )}
 
-            <button
-              type="button"
-              onClick={() => setDirection((d) => (d === "outbound" ? "return" : "outbound"))}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#4a78d8] transition-colors"
-            >
-              <ArrowLeftRight size={13} />
-              <span>{direction === "outbound" ? "Switch to Return" : "Return Trip"}</span>
-            </button>
-          </div>
-        )}
+          <button
+            type="button"
+            onClick={() => setDirection((d) => (d === "outbound" ? "return" : "outbound"))}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#111b22] border border-[#ced0d4] dark:border-[#324250] text-xs font-bold text-[#1c1e21] dark:text-white transition-colors"
+          >
+            <ArrowLeftRight size={13} />
+            <span>{direction === "outbound" ? "Switch to Return" : "Return Trip"}</span>
+          </button>
+        </div>
 
-        <div className="p-5 sm:p-6 space-y-5">
-          <div className="rounded-2xl bg-slate-50 dark:bg-[#081020] border border-slate-200/70 dark:border-slate-800/80 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="p-5 sm:p-7 space-y-5">
+          {/* Next Stop Summary Card */}
+          <div className="rounded-2xl bg-[#f1f4f7] dark:bg-[#142029] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#5d6c7b] dark:text-[#9aa8b6]">
                 {isTerminal ? t("tracking.tripCompleted") : t("tracking.nextStop")}
               </div>
-              <div className="text-xl sm:text-2xl font-bold text-[#0b1f4d] dark:text-[#82a7eb] mt-0.5">
+              <div className="text-[22px] sm:text-[26px] font-bold text-[#0a1317] dark:text-white mt-0.5">
                 {nextStop?.name}
               </div>
             </div>
 
             {!isTerminal && (
               <div className="flex items-baseline gap-1.5 sm:text-right shrink-0">
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                <span className="text-xs font-medium text-[#5d6c7b] dark:text-[#9aa8b6]">
                   {t("tracking.expected")}
                 </span>
-                <span className="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                <span className="text-3xl font-bold text-[#0064e0] dark:text-[#3b8ef5] tabular-nums">
                   {nextEtaMins}
                 </span>
-                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <span className="text-xs font-bold text-[#5d6c7b] dark:text-[#9aa8b6]">
                   {t("tracking.mins")}
                 </span>
               </div>
@@ -459,32 +474,32 @@ export default function LocationTable({
           </div>
 
           <div>
-            <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">
-              <span className="inline-flex items-center gap-1.5 text-[#0b1f4d] dark:text-[#82a7eb] font-semibold tabular-nums">
-                <Navigation size={13} />
+            <div className="flex items-center justify-between text-xs font-bold text-[#5d6c7b] dark:text-[#9aa8b6] mb-2">
+              <span className="inline-flex items-center gap-1.5 text-[#0a1317] dark:text-white tabular-nums">
+                <Navigation size={13} className="text-[#0064e0]" />
                 {currentSpeed} km/h
               </span>
               <span className="tabular-nums">
                 Stop {safeCurrentIndex + 1} of {routeStops.length}
               </span>
             </div>
-            <div className="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div className="w-full h-2.5 rounded-full bg-[#f1f4f7] dark:bg-[#19252e] overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#0b1f4d] to-[#4a78d8] dark:from-[#4a78d8] dark:to-[#82a7eb] transition-all duration-700 ease-out"
+                className="h-full rounded-full bg-[#0064e0] dark:bg-[#3b8ef5] transition-all duration-500 ease-out"
                 style={{ width: `${Math.max(6, progressPercentage)}%` }}
               />
             </div>
           </div>
 
           <div className="flex items-center justify-between gap-3 pt-1">
-            <div className="inline-flex bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200/70 dark:border-slate-800">
+            <div className="inline-flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setViewMode("timeline")}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-colors ${
                   viewMode === "timeline"
-                    ? "bg-white dark:bg-[#152036] text-[#0b1f4d] dark:text-[#82a7eb] shadow-2xs"
-                    : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                    ? "bg-[#0a1317] text-white dark:bg-white dark:text-[#0a1317]"
+                    : "bg-white dark:bg-[#111b22] text-[#1c1e21] dark:text-[#f1f4f7] border border-[#ced0d4] dark:border-[#324250]"
                 }`}
               >
                 <ListIcon size={14} />
@@ -493,17 +508,17 @@ export default function LocationTable({
               <button
                 type="button"
                 onClick={() => setViewMode("map")}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-colors ${
                   viewMode === "map"
-                    ? "bg-white dark:bg-[#152036] text-[#0b1f4d] dark:text-[#82a7eb] shadow-2xs"
-                    : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                    ? "bg-[#0a1317] text-white dark:bg-white dark:text-[#0a1317]"
+                    : "bg-white dark:bg-[#111b22] text-[#1c1e21] dark:text-[#f1f4f7] border border-[#ced0d4] dark:border-[#324250]"
                 }`}
               >
                 <MapIcon size={14} />
                 <span>{t("tracking.mapView")}</span>
               </button>
             </div>
-            <span className="text-[11px] text-slate-400 hidden sm:inline">
+            <span className="text-[11px] text-[#8595a4] hidden sm:inline">
               Tap bell on upcoming stop for arrival alert
             </span>
           </div>
@@ -511,20 +526,20 @@ export default function LocationTable({
       </section>
 
       {viewMode === "map" ? (
-        <section className="bg-white dark:bg-[#0d1526] rounded-3xl border border-slate-200/80 dark:border-slate-800/80 overflow-hidden shadow-xs">
+        <section className="bg-white dark:bg-[#111b22] rounded-[32px] border border-[#dee3e9] dark:border-[#22303c] overflow-hidden">
           {!isOnline || dataSaver ? (
-            <div className="p-8 text-center space-y-2">
-              <WifiOff size={24} className="mx-auto text-amber-500" />
-              <div className="text-sm font-semibold text-slate-900 dark:text-white">
+            <div className="p-8 text-center space-y-3">
+              <WifiOff size={24} className="mx-auto text-[#f2a918]" />
+              <div className="text-sm font-bold text-[#0a1317] dark:text-white">
                 Map paused in Offline / Data Saver mode
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+              <p className="text-xs text-[#5d6c7b] dark:text-[#9aa8b6] max-w-sm mx-auto">
                 Switch back to Timeline view to track stops and ETAs using minimal data.
               </p>
               <button
                 type="button"
                 onClick={() => setViewMode("timeline")}
-                className="mt-2 px-4 py-2 rounded-xl bg-[#0b1f4d] text-white text-xs font-semibold"
+                className="px-6 py-2.5 rounded-full bg-[#0064e0] text-white text-xs font-bold"
               >
                 Open Timeline
               </button>
@@ -532,7 +547,7 @@ export default function LocationTable({
           ) : (
             <Suspense
               fallback={
-                <div className="h-[340px] sm:h-[420px] flex items-center justify-center text-xs text-slate-400">
+                <div className="h-[340px] sm:h-[420px] flex items-center justify-center text-xs text-[#5d6c7b]">
                   Loading map...
                 </div>
               }
@@ -548,7 +563,7 @@ export default function LocationTable({
           )}
         </section>
       ) : (
-        <section className="bg-white dark:bg-[#0d1526] rounded-3xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs p-4 sm:p-6">
+        <section className="bg-white dark:bg-[#111b22] rounded-[32px] border border-[#dee3e9] dark:border-[#22303c] p-5 sm:p-7">
           <div className="relative">
             {routeStops.map((stop, idx) => {
               const isPast = idx < safeCurrentIndex;
@@ -563,61 +578,61 @@ export default function LocationTable({
                 <div
                   key={`${stop.id}-${idx}`}
                   className={`relative flex items-stretch gap-3.5 sm:gap-4 ${
-                    !isLast ? "pb-5" : ""
+                    !isLast ? "pb-4" : ""
                   }`}
                 >
                   {!isLast && (
                     <div
                       className={`absolute left-[15px] top-8 bottom-0 w-0.5 ${
                         isPast
-                          ? "bg-emerald-400/70"
+                          ? "bg-[#31a24c]"
                           : isCurrent
-                          ? "bg-gradient-to-b from-emerald-500 to-slate-200 dark:to-slate-700"
-                          : "bg-slate-200 dark:bg-slate-800"
+                          ? "bg-[#0064e0]"
+                          : "bg-[#dee3e9] dark:bg-[#25333f]"
                       }`}
                     />
                   )}
 
-                  <div className="relative z-10 flex flex-col items-center pt-1 shrink-0">
+                  <div className="relative z-10 flex flex-col items-center pt-1.5 shrink-0">
                     {isCurrent ? (
-                      <div className="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-md ring-4 ring-emerald-500/20">
+                      <div className="w-8 h-8 rounded-full bg-[#0064e0] text-white flex items-center justify-center ring-4 ring-[#0064e0]/15">
                         <Bus size={15} />
                       </div>
                     ) : isPast ? (
-                      <div className="w-8 h-8 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-800 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                      <div className="w-8 h-8 rounded-full bg-[#31a24c] text-white flex items-center justify-center">
                         <Check size={14} strokeWidth={2.5} />
                       </div>
                     ) : (
-                      <div className="w-8 h-8 rounded-full bg-slate-50 dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center text-xs font-bold tabular-nums">
+                      <div className="w-8 h-8 rounded-full bg-[#f1f4f7] dark:bg-[#142029] border border-[#ced0d4] dark:border-[#324250] text-[#1c1e21] dark:text-white flex items-center justify-center text-xs font-bold tabular-nums">
                         {idx + 1}
                       </div>
                     )}
                   </div>
 
                   <div
-                    className={`flex-1 min-w-0 flex items-center justify-between gap-3 p-3.5 rounded-2xl border transition-colors ${
+                    className={`flex-1 min-w-0 flex items-center justify-between gap-3 p-4 rounded-2xl border transition-colors ${
                       isCurrent
-                        ? "bg-emerald-50/70 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/60"
+                        ? "bg-[#f1f4f7] dark:bg-[#142029] border-2 border-[#0143b5] dark:border-[#1876f2]"
                         : isPast
-                        ? "bg-slate-50/50 dark:bg-slate-900/30 border-slate-100 dark:border-slate-800/50 opacity-65"
-                        : "bg-white dark:bg-[#081020]/60 border-slate-200/70 dark:border-slate-800/80"
+                        ? "bg-white dark:bg-[#111b22] border-[#dee3e9] dark:border-[#22303c] opacity-60"
+                        : "bg-white dark:bg-[#111b22] border-[#dee3e9] dark:border-[#22303c]"
                     }`}
                   >
                     <div className="min-w-0">
-                      <div className="font-semibold text-sm text-slate-900 dark:text-white truncate">
+                      <div className="font-bold text-sm text-[#0a1317] dark:text-white truncate">
                         {stop.name}
                       </div>
                       <div className="flex items-center gap-2 mt-1 flex-wrap">
-                        <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                        <span className="text-xs text-[#5d6c7b] dark:text-[#9aa8b6] tabular-nums">
                           {stop.scheduled}
                         </span>
                         <span
-                          className={`text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums ${
+                          className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full tabular-nums ${
                             isCurrent
-                              ? "bg-emerald-500 text-white"
+                              ? "bg-[#31a24c] text-white"
                               : isPast
-                              ? "bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
-                              : "bg-blue-50 dark:bg-blue-950/50 text-[#4a78d8] dark:text-[#82a7eb]"
+                              ? "bg-[#f1f4f7] dark:bg-[#142029] text-[#5d6c7b]"
+                              : "bg-[#f1f4f7] dark:bg-[#142029] text-[#0064e0] dark:text-[#3b8ef5]"
                           }`}
                         >
                           {getDeterministicEtaLabel(idx)}
@@ -629,10 +644,10 @@ export default function LocationTable({
                       <button
                         type="button"
                         onClick={() => toggleAlarm(stop.id, stop.name, idx)}
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors border ${
+                        className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors ${
                           hasAlarm
-                            ? "bg-[#0b1f4d] text-white border-[#0b1f4d] dark:bg-[#4a78d8] dark:border-[#4a78d8]"
-                            : "bg-slate-50 dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:border-[#4a78d8] hover:text-[#4a78d8]"
+                            ? "bg-[#0064e0] text-white"
+                            : "bg-[#f1f4f7] dark:bg-[#142029] text-[#5d6c7b] hover:text-[#0064e0]"
                         }`}
                         aria-label={hasAlarm ? `Remove alert for ${stop.name}` : `Alert me before ${stop.name}`}
                         title={hasAlarm ? t("tracking.alertSet") : t("tracking.notifyStop")}
@@ -647,6 +662,25 @@ export default function LocationTable({
           </div>
         </section>
       )}
+
+      {/* Sticky Mobile Quick-Action Rail (Meta PDP Mobile Sticky Bar Pattern) */}
+      <div className="md:hidden fixed bottom-[56px] inset-x-0 z-30 bg-white dark:bg-[#0a1317] border-t border-[#dee3e9] dark:border-[#22303c] px-4 py-2.5 shadow-[0_1px_4px_rgba(20,22,26,0.2)] flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="text-[11px] font-bold text-[#5d6c7b] dark:text-[#9aa8b6] truncate">
+            {isTerminal ? "Arrived" : `Next · ${nextStop?.name}`}
+          </div>
+          <div className="text-sm font-bold text-[#0a1317] dark:text-white tabular-nums">
+            {isTerminal ? "Final Stop" : `~${nextEtaMins} min · ${currentSpeed} km/h`}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={handleWhatsAppShare}
+          className="px-4 py-2 rounded-full bg-[#0064e0] active:bg-[#0457cb] text-white text-xs font-bold shrink-0"
+        >
+          Share ETA
+        </button>
+      </div>
     </div>
   );
 }

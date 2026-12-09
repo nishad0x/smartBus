@@ -34,7 +34,7 @@ export default function SidebarNavigation() {
   if (!user) return null;
 
   const menuItems = [
-    { name: t("nav.track"), path: "/dashboard", icon: Navigation },
+    { name: t("nav.track"), path: "/track", icon: Navigation },
     { name: t("nav.timetable"), path: "/timetable", icon: CalendarClock },
     ...(role === "operator" || role === "admin"
       ? [{ name: t("nav.operator"), path: "/operator", icon: Bus }]
@@ -68,62 +68,60 @@ export default function SidebarNavigation() {
     <>
       {isOpen && (
         <div
-          className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs z-[60] transition-opacity"
+          className="fixed inset-0 bg-[#0a1317]/40 z-[60] transition-opacity"
           onClick={() => setIsOpen(false)}
         />
       )}
 
       <aside
-        className={`fixed top-0 left-0 h-dvh w-[288px] max-w-[85vw] bg-white dark:bg-[#081020] border-r border-slate-200 dark:border-slate-800 flex flex-col z-[70] transition-transform duration-300 ease-out shadow-2xl ${
+        className={`fixed top-0 left-0 h-dvh w-[288px] max-w-[85vw] bg-white dark:bg-[#0a1317] border-r border-[#dee3e9] dark:border-[#22303c] flex flex-col z-[70] transition-transform duration-200 ease-out ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
         aria-label="Account Drawer"
       >
-        {/* Top Bar */}
-        <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
+        <div className="px-5 py-4 border-b border-[#dee3e9] dark:border-[#22303c] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <SmartBusLogo className="w-8 h-8 rounded-lg" />
-            <span className="font-bold text-base tracking-tight text-[#06335e] dark:text-white">
-              smart<span className="text-[#4a78d8] dark:text-[#82a7eb]">Bus</span>
+            <span className="font-bold text-base tracking-tight text-[#0a1317] dark:text-white">
+              smart<span className="text-[#0064e0] dark:text-[#3b8ef5]">Bus</span>
             </span>
           </div>
           <button
             type="button"
-            className="w-9 h-9 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="w-9 h-9 flex items-center justify-center text-[#5d6c7b] hover:text-[#0a1317] dark:hover:text-white rounded-full bg-[#f1f4f7] dark:bg-[#142029] transition-colors"
             onClick={() => setIsOpen(false)}
             aria-label="Close menu"
           >
-            <X size={18} />
+            <X size={16} />
           </button>
         </div>
 
-        {/* Profile Summary */}
-        <div className="p-5 border-b border-slate-100 dark:border-slate-800/80">
+        <div className="p-5 border-b border-[#dee3e9] dark:border-[#22303c]">
           <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-[#0b1f4d]/5 dark:bg-[#82a7eb]/10 border border-[#0b1f4d]/15 dark:border-[#82a7eb]/25 flex items-center justify-center text-sm font-bold text-[#0b1f4d] dark:text-[#82a7eb] shrink-0 relative">
+            <div className="w-11 h-11 rounded-full bg-[#f1f4f7] dark:bg-[#142029] border border-[#dee3e9] dark:border-[#25333f] flex items-center justify-center text-sm font-bold text-[#0a1317] dark:text-white shrink-0 relative">
               {getInitials(displayName)}
               <BadgeCheck
                 size={15}
-                className="text-emerald-500 absolute -bottom-1 -right-1 bg-white dark:bg-[#081020] rounded-full"
+                className="text-[#31a24c] absolute -bottom-0.5 -right-0.5 bg-white dark:bg-[#0a1317] rounded-full"
               />
             </div>
             <div className="min-w-0">
-              <div className="font-semibold text-sm text-slate-900 dark:text-white truncate">
+              <div className="font-bold text-sm text-[#0a1317] dark:text-white truncate">
                 {displayName}
               </div>
               <div className="flex items-center gap-2 mt-0.5">
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold capitalize bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold capitalize bg-[#f1f4f7] dark:bg-[#142029] text-[#444950] dark:text-[#9aa8b6]">
                   {displayRole}
                 </span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#5d6c7b] dark:text-[#9aa8b6]">
                   {isOnline ? (
                     <>
-                      <Wifi size={11} className="text-emerald-500" />
+                      <Wifi size={11} className="text-[#31a24c]" />
                       <span className="uppercase">{effectiveType}</span>
                     </>
                   ) : (
                     <>
-                      <WifiOff size={11} className="text-amber-500" />
+                      <WifiOff size={11} className="text-[#f2a918]" />
                       <span>Offline</span>
                     </>
                   )}
@@ -133,8 +131,7 @@ export default function SidebarNavigation() {
           </div>
         </div>
 
-        {/* Navigation Links */}
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+        <nav className="flex-1 p-3 space-y-1.5 overflow-y-auto">
           {menuItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname.startsWith(item.path);
@@ -146,38 +143,37 @@ export default function SidebarNavigation() {
                   setIsOpen(false);
                   navigate(item.path);
                 }}
-                className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold transition-colors text-left ${
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-bold tracking-[-0.14px] transition-colors text-left ${
                   isActive
-                    ? "bg-[#0b1f4d] text-white dark:bg-[#4a78d8] dark:text-white shadow-sm"
-                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60"
+                    ? "bg-[#0a1317] text-white dark:bg-white dark:text-[#0a1317]"
+                    : "text-[#1c1e21] dark:text-[#f1f4f7] hover:bg-[#f1f4f7] dark:hover:bg-[#142029]"
                 }`}
               >
-                <Icon size={18} strokeWidth={isActive ? 2.3 : 2} />
+                <Icon size={17} strokeWidth={isActive ? 2.3 : 2} />
                 <span>{item.name}</span>
               </button>
             );
           })}
 
-          {/* Tier-2 Town Data Saver Switch */}
-          <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800/80 px-1">
-            <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-2.5 mb-2">
-              Preferences
+          <div className="pt-4 mt-4 border-t border-[#dee3e9] dark:border-[#22303c] px-1">
+            <div className="text-[11px] font-bold text-[#8595a4] uppercase tracking-wider px-3 mb-2">
+              Low-Connectivity Controls
             </div>
             <button
               type="button"
               onClick={toggleDataSaver}
-              className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors"
+              className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-[#f1f4f7] dark:hover:bg-[#142029] transition-colors"
             >
-              <span className="flex items-center gap-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
-                <Zap size={16} className={manualDataSaver ? "text-emerald-500" : "text-slate-400"} />
+              <span className="flex items-center gap-2.5 text-xs font-bold text-[#1c1e21] dark:text-[#f1f4f7]">
+                <Zap size={15} className={manualDataSaver ? "text-[#31a24c]" : "text-[#8595a4]"} />
                 <span>{t("app.dataSaver")}</span>
               </span>
               <span
                 className={`w-9 h-5 rounded-full p-0.5 transition-colors flex items-center ${
-                  manualDataSaver ? "bg-emerald-500 justify-end" : "bg-slate-300 dark:bg-slate-700 justify-start"
+                  manualDataSaver ? "bg-[#31a24c] justify-end" : "bg-[#ced0d4] dark:bg-[#324250] justify-start"
                 }`}
               >
-                <span className="w-4 h-4 rounded-full bg-white shadow-sm" />
+                <span className="w-4 h-4 rounded-full bg-white" />
               </span>
             </button>
 
@@ -191,10 +187,10 @@ export default function SidebarNavigation() {
                   key={l.code}
                   type="button"
                   onClick={() => i18n.changeLanguage(l.code)}
-                  className={`flex-1 py-1.5 rounded-lg text-[11px] font-semibold transition-colors border ${
+                  className={`flex-1 py-1.5 rounded-full text-[11px] font-bold transition-colors border ${
                     currentLang === l.code
-                      ? "bg-[#0b1f4d] text-white border-[#0b1f4d] dark:bg-[#4a78d8] dark:border-[#4a78d8]"
-                      : "bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800"
+                      ? "bg-[#0a1317] text-white border-[#0a1317] dark:bg-white dark:text-[#0a1317] dark:border-white"
+                      : "bg-white dark:bg-[#111b22] text-[#1c1e21] dark:text-[#f1f4f7] border-[#ced0d4] dark:border-[#324250]"
                   }`}
                 >
                   {l.label}
@@ -204,14 +200,13 @@ export default function SidebarNavigation() {
           </div>
         </nav>
 
-        {/* Sign Out */}
-        <div className="p-4 border-t border-slate-100 dark:border-slate-800/80 pb-safe">
+        <div className="p-4 border-t border-[#dee3e9] dark:border-[#22303c] pb-safe">
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/30 dark:hover:bg-rose-950/50 transition-colors"
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-full text-xs font-bold text-[#e41e3f] bg-[#f1f4f7] dark:bg-[#142029] transition-colors"
           >
-            <LogOut size={15} />
+            <LogOut size={14} />
             <span>{t("app.logout")}</span>
           </button>
         </div>

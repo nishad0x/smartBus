@@ -10,15 +10,15 @@ export default function MobileBottomNav() {
   const trackTarget = user && role !== "commuter" ? "/dashboard" : "/track";
 
   const tabClass = ({ isActive }) =>
-    `flex-1 flex flex-col items-center justify-center gap-1 py-2 min-h-[52px] text-[11px] font-semibold transition-colors no-underline hover:no-underline ${
+    `flex-1 flex flex-col items-center justify-center gap-1 py-2 min-h-[54px] text-[11px] font-bold tracking-[-0.1px] transition-colors no-underline hover:no-underline ${
       isActive
-        ? "!text-[#0b1f4d] dark:!text-[#82a7eb]"
-        : "!text-slate-500 dark:!text-slate-400 hover:!text-slate-800 dark:hover:!text-slate-200"
+        ? "!text-[#0064e0] dark:!text-[#3b8ef5]"
+        : "!text-[#5d6c7b] dark:!text-[#9aa8b6]"
     }`;
 
   return (
     <nav
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#081020]/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800/80 pb-safe shadow-[0_-4px_20px_rgba(15,23,42,0.06)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white dark:bg-[#0a1317] border-t border-[#dee3e9] dark:border-[#22303c] pb-safe"
       aria-label="Mobile Navigation"
     >
       <div className="flex items-center justify-around max-w-md mx-auto px-2">
@@ -26,8 +26,8 @@ export default function MobileBottomNav() {
           {({ isActive }) => (
             <>
               <span
-                className={`px-3 py-1 rounded-full transition-colors ${
-                  isActive ? "bg-blue-50 dark:bg-blue-950/60" : ""
+                className={`px-3.5 py-1 rounded-full transition-colors ${
+                  isActive ? "bg-[#f1f4f7] dark:bg-[#142029]" : ""
                 }`}
               >
                 <Navigation size={18} strokeWidth={isActive ? 2.4 : 2} />
@@ -41,8 +41,8 @@ export default function MobileBottomNav() {
           {({ isActive }) => (
             <>
               <span
-                className={`px-3 py-1 rounded-full transition-colors ${
-                  isActive ? "bg-blue-50 dark:bg-blue-950/60" : ""
+                className={`px-3.5 py-1 rounded-full transition-colors ${
+                  isActive ? "bg-[#f1f4f7] dark:bg-[#142029]" : ""
                 }`}
               >
                 <CalendarClock size={18} strokeWidth={isActive ? 2.4 : 2} />
@@ -57,8 +57,8 @@ export default function MobileBottomNav() {
             {({ isActive }) => (
               <>
                 <span
-                  className={`px-3 py-1 rounded-full transition-colors ${
-                    isActive ? "bg-blue-50 dark:bg-blue-950/60" : ""
+                  className={`px-3.5 py-1 rounded-full transition-colors ${
+                    isActive ? "bg-[#f1f4f7] dark:bg-[#142029]" : ""
                   }`}
                 >
                   <Bus size={18} strokeWidth={isActive ? 2.4 : 2} />
@@ -74,8 +74,8 @@ export default function MobileBottomNav() {
             {({ isActive }) => (
               <>
                 <span
-                  className={`px-3 py-1 rounded-full transition-colors ${
-                    isActive ? "bg-blue-50 dark:bg-blue-950/60" : ""
+                  className={`px-3.5 py-1 rounded-full transition-colors ${
+                    isActive ? "bg-[#f1f4f7] dark:bg-[#142029]" : ""
                   }`}
                 >
                   <Shield size={18} strokeWidth={isActive ? 2.4 : 2} />
@@ -91,8 +91,8 @@ export default function MobileBottomNav() {
             {({ isActive }) => (
               <>
                 <span
-                  className={`px-3 py-1 rounded-full transition-colors ${
-                    isActive ? "bg-blue-50 dark:bg-blue-950/60" : ""
+                  className={`px-3.5 py-1 rounded-full transition-colors ${
+                    isActive ? "bg-[#f1f4f7] dark:bg-[#142029]" : ""
                   }`}
                 >
                   <LogIn size={18} strokeWidth={isActive ? 2.4 : 2} />

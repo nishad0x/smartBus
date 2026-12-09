@@ -33,25 +33,25 @@ export default function InstallPWA() {
   if (!installPrompt || isDismissed) return null;
 
   return (
-    <div className="fixed bottom-20 md:bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:w-80 bg-[#0b1f4d] text-white p-4 rounded-2xl shadow-2xl border border-white/10 flex items-center justify-between z-[999]">
+    <div className="fixed bottom-20 md:bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:w-80 bg-[#0a1317] text-white p-4 rounded-2xl border border-[#25333f] shadow-[0_1px_4px_rgba(20,22,26,0.3)] flex items-center justify-between z-[999]">
       <div className="flex items-center gap-3">
-        <div className="bg-white/20 p-2 rounded-xl">
-          <Download size={20} className="text-white" />
+        <div className="bg-white/10 p-2 rounded-full">
+          <Download size={18} className="text-white" />
         </div>
         <div>
-          <h4 className="font-bold text-sm">Install smartBus</h4>
-          <p className="text-xs text-blue-100">Add to home screen for offline access</p>
+          <h4 className="font-bold text-sm m-0">Install smartBus</h4>
+          <p className="text-xs text-[#9aa8b6] m-0">Offline schedules & 2G support</p>
         </div>
       </div>
       <div className="flex items-center gap-2">
         <button
           onClick={handleInstallClick}
-          className="bg-white text-[#0b4ea2] px-3 py-1.5 rounded-lg text-xs font-bold shadow-md hover:bg-slate-100 transition-colors"
+          className="bg-[#0064e0] active:bg-[#0457cb] text-white px-4 py-1.5 rounded-full text-xs font-bold transition-colors"
         >
           Install
         </button>
-        <button onClick={() => setIsDismissed(true)} className="p-1 hover:bg-white/20 rounded-lg transition-colors text-blue-200">
-          <X size={16} />
+        <button onClick={() => setIsDismissed(true)} className="p-1.5 hover:bg-white/10 rounded-full transition-colors text-[#9aa8b6]">
+          <X size={15} />
         </button>
       </div>
     </div>
