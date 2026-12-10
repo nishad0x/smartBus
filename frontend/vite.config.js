@@ -8,13 +8,13 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp}']
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,jpg,jpeg}']
       },
       manifest: {
-        name: 'SmartBus Platform',
-        short_name: 'SmartBus',
-        description: 'Where is my Bus tracker',
-        theme_color: '#003366',
+        name: 'smartBus @HimachalPradesh — Live Transit',
+        short_name: 'smartBus HP',
+        description: 'Government of Himachal Pradesh low-connectivity public bus timeline, HRTC helplines, and offline timetables.',
+        theme_color: '#0a1317',
         display: 'standalone',
         icons: [
           {

@@ -83,10 +83,15 @@ export default function SidebarNavigation() {
       >
         <div className="px-5 py-4 border-b border-[#dee3e9] dark:border-[#22303c] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <SmartBusLogo className="w-8 h-8 rounded-lg" />
-            <span className="font-bold text-base tracking-tight text-[#0a1317] dark:text-white">
-              smart<span className="text-[#0064e0] dark:text-[#3b8ef5]">Bus</span>
-            </span>
+            <SmartBusLogo className="w-8 h-8 rounded-lg shrink-0" />
+            <div className="flex flex-col leading-none">
+              <span className="font-bold text-base tracking-tight text-[#0a1317] dark:text-white">
+                smart<span className="text-[#0064e0] dark:text-[#3b8ef5]">Bus</span>
+              </span>
+              <span className="text-[10px] font-semibold text-[#5d6c7b] dark:text-[#9aa8b6] tracking-tight mt-0.5">
+                @HimachalPradesh
+              </span>
+            </div>
           </div>
           <button
             type="button"

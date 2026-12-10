@@ -85,7 +85,7 @@ export default function GovHeader({
   const trackTarget = isAuthed && role !== "commuter" ? "/dashboard" : "/track";
 
   const navLinkClass = ({ isActive }) =>
-    `inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-bold tracking-[-0.14px] transition-colors no-underline hover:no-underline ${
+    `inline-flex items-center gap-1.5 px-3 lg:px-4 py-2 rounded-full text-[13px] font-bold tracking-[-0.14px] whitespace-nowrap transition-colors no-underline hover:no-underline ${
       isActive
         ? "bg-[#0a1317] !text-white dark:bg-white dark:!text-[#0a1317]"
         : "bg-white !text-[#1c1e21] border border-[#ced0d4] dark:bg-[#111b22] dark:!text-[#f1f4f7] dark:border-[#324250]"

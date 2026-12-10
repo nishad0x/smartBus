@@ -57,7 +57,7 @@ Designed specifically for **low-connectivity mountain valleys and Tier-2 towns**
 |---|---|
 | **Frontend** | React 19, Vite 7, React Router 7, Tailwind CSS 4, Lucide Icons, i18next (`en`, `hi`, `pa`), `vite-plugin-pwa` |
 | **Backend** | Node.js, Express 5, Socket.IO 4, Mongoose 9 (MongoDB), Zod, `bcrypt`, `jsonwebtoken` (`httpOnly` cookies) |
-| **Low-Connectivity Optimization** | Zero external webfont or map-tile requests, inline SVG emblems, Workbox precaching (`~629 KiB` total), `localStorage` route/stop cache, `navigator.connection` network awareness |
+| **Low-Connectivity Optimization** | Zero external webfont or map-tile requests, inline SVG emblems, Workbox precaching (12 assets, `~687 KiB` total), `localStorage` route/stop cache, `navigator.connection` network awareness |
 
 ---
 
@@ -92,9 +92,9 @@ smartBus/
 │   │   ├── utils/              # Offline/demo Himachal & North Region fallback data
 │   │   ├── api.js              # API client
 │   │   └── App.jsx             # Router & layout
-│   ├── vite.config.js
+│   ├── vite.config.js          # Vite + Workbox offline PWA manifest (@HimachalPradesh)
 │   └── package.json
-├── screenshots/                # UI & database reference captures
+├── screenshots/                # Desktop, mobile & database reference captures
 └── README.md
 ```
 
@@ -181,17 +181,29 @@ Open `http://localhost:5173` in your browser.
 
 ## Previews
 
-| Live Dashboard | ETA & Stop Timeline |
-|---|---|
-| ![Dashboard](screenshots/dashboard.png) | ![ETA Prediction](screenshots/etaPrediction.png) |
+### Commuter Platform & HRTC Services
 
-| Welcome Screen | Bus Schedules |
+| Welcome Showcase (`/welcome`) | Live Search & Corridors (`/track`) |
 |---|---|
-| ![Welcome](screenshots/welcomePage.png) | ![Timetable](screenshots/busSchedules.png) |
+| ![Welcome](screenshots/welcomePage.png) | ![Dashboard](screenshots/dashboard.png) |
 
-| Driver Console | Admin Panel |
+| *Where is my Bus* Live Timeline (`/track`) | Daily Timetables (`/timetable`) |
+|---|---|
+| ![ETA Prediction](screenshots/etaPrediction.png) | ![Timetable](screenshots/busSchedules.png) |
+
+| HRTC Helplines, Stands & Passes (`/services`) | Mobile Timeline & Sticky ETA (`390px`) |
+|---|---|
+| ![HRTC Services](screenshots/hrtcServices.png) | <p align="center"><img src="screenshots/mobileTrack.png" alt="Mobile Live Bus Timeline" width="240" /></p> |
+
+### Operations, Authentication & Low-Connectivity Controls
+
+| Driver Dispatch Console (`/operator`) | Transit Control Panel (`/admin`) |
 |---|---|
 | ![Driver Panel](screenshots/driverPanel.png) | ![Admin Panel](screenshots/adminPanel.png) |
+
+| OTP & Staff Sign In (`/login`) | Account Drawer, Data Saver & Languages |
+|---|---|
+| ![Login](screenshots/loginPage.png) | ![Navigation Drawer](screenshots/accountInfo.png) |
 
 ---
 

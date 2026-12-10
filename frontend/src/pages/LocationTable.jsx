@@ -340,7 +340,7 @@ export default function LocationTable({
   const pinned = isFavorite ? isFavorite(activeRouteId) : false;
 
   return (
-    <div className="w-full space-y-4 pb-20 md:pb-6">
+    <div className="w-full space-y-4 pb-24 md:pb-6">
       {toastMsg && (
         <div className="bg-[#0a1317] text-white rounded-full px-5 py-3 flex items-center gap-2.5 text-xs font-bold">
           <CheckCircle2 size={16} className="text-[#31a24c] shrink-0" />
@@ -702,7 +702,7 @@ export default function LocationTable({
       </section>
 
       {/* Sticky Mobile Quick-Action Rail */}
-      <div className="md:hidden fixed bottom-[56px] inset-x-0 z-30 bg-white dark:bg-[#0a1317] border-t border-[#dee3e9] dark:border-[#22303c] px-4 py-2.5 shadow-[0_1px_4px_rgba(20,22,26,0.2)] flex items-center justify-between gap-3">
+      <div className="md:hidden fixed bottom-[63px] inset-x-0 z-30 bg-white dark:bg-[#0a1317] border-t border-[#dee3e9] dark:border-[#22303c] px-4 py-2.5 shadow-[0_1px_4px_rgba(20,22,26,0.2)] flex items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[11px] font-bold text-[#5d6c7b] dark:text-[#9aa8b6] truncate">
             {isTerminal ? "Arrived" : `Next · ${nextStop?.name}`}
