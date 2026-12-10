@@ -105,15 +105,15 @@ export default function Timetable() {
   };
 
   return (
-    <div className="relative min-h-dvh bg-white dark:bg-[#0a1317] flex flex-col font-sans text-[#1c1e21] dark:text-[#f1f4f7] pb-16 md:pb-0 transition-colors overflow-x-hidden">
+    <div className="relative min-h-dvh bg-white dark:bg-[#0a1317] flex flex-col font-sans text-[#1c1e21] dark:text-[#f1f4f7] pb-[calc(72px+env(safe-area-inset-bottom,0px))] md:pb-0 transition-colors overflow-x-hidden">
       <HimalayanBackdrop />
       <GovHeader
         onToggleTheme={toggleTheme}
         themeLabel={theme === "dark" ? "night" : "day"}
       />
 
-      <main className="page-enter relative z-10 flex-1 w-full max-w-[1040px] mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-6">
-        <section className="bg-white dark:bg-[#111b22] rounded-[32px] border border-[#dee3e9] dark:border-[#22303c] p-5 sm:p-8 space-y-5">
+      <main className="page-enter relative z-10 flex-1 w-full max-w-[1040px] mx-auto px-3 sm:px-6 py-4 sm:py-8 space-y-5 sm:space-y-6">
+        <section className="bg-white dark:bg-[#111b22] rounded-[24px] sm:rounded-[32px] border border-[#dee3e9] dark:border-[#22303c] p-4 sm:p-8 space-y-4 sm:space-y-5">
           <div>
             <h1 className="heading-editorial text-[24px] sm:text-[32px] font-medium tracking-tight text-[#0a1317] dark:text-white m-0">
               {t("timetable.selectRoute")}
@@ -129,7 +129,7 @@ export default function Timetable() {
                 key={c.routeId}
                 type="button"
                 onClick={() => handleQuickCorridor(c)}
-                className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition-colors ${
+                className={`min-h-[38px] px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap border transition-colors ${
                   activeRoute.routeId === c.routeId
                     ? "bg-[#0a1317] text-white border-[#0a1317] dark:bg-white dark:text-[#0a1317] dark:border-white"
                     : "bg-white dark:bg-[#111b22] text-[#1c1e21] dark:text-[#f1f4f7] border-[#ced0d4] dark:border-[#324250]"
@@ -204,7 +204,7 @@ export default function Timetable() {
                   type="date"
                   value={searchDate}
                   onChange={(e) => setSearchDate(e.target.value)}
-                  className="w-full h-11 pl-10 pr-3 rounded-lg border border-[#ced0d4] dark:border-[#324250] bg-white dark:bg-[#0a1317] text-sm font-medium text-[#1c1e21] dark:text-white focus:outline-none focus:border-2 focus:border-[#1876f2]"
+                  className="w-full h-11 pl-10 pr-3 rounded-lg border border-[#ced0d4] dark:border-[#324250] bg-white dark:bg-[#0a1317] text-base sm:text-sm font-medium text-[#1c1e21] dark:text-white focus:outline-none focus:border-2 focus:border-[#1876f2]"
                 />
               </div>
             </div>
@@ -232,7 +232,7 @@ export default function Timetable() {
                   key={tab.id}
                   type="button"
                   onClick={() => setDayFilter(tab.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${
+                  className={`min-h-[38px] px-4 py-2 rounded-full text-xs font-bold transition-colors ${
                     dayFilter === tab.id
                       ? "bg-[#0a1317] text-white dark:bg-white dark:text-[#0a1317]"
                       : "bg-white dark:bg-[#111b22] text-[#1c1e21] dark:text-[#f1f4f7] border border-[#ced0d4] dark:border-[#324250]"
@@ -270,36 +270,36 @@ export default function Timetable() {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between sm:justify-center gap-4 py-2 sm:py-0 border-y sm:border-y-0 border-[#dee3e9] dark:border-[#22303c]">
-                    <div>
-                      <div className="text-base font-bold text-[#0a1317] dark:text-white tabular-nums">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:flex sm:items-center sm:justify-center items-center gap-2 sm:gap-5 py-2.5 sm:py-0 border-y sm:border-y-0 border-[#dee3e9] dark:border-[#22303c] min-w-0">
+                    <div className="min-w-0">
+                      <div className="text-sm sm:text-base font-bold text-[#0a1317] dark:text-white tabular-nums">
                         {dep.depTime}
                       </div>
-                      <div className="text-xs text-[#5d6c7b] dark:text-[#9aa8b6] truncate max-w-[130px]">
+                      <div className="text-xs text-[#5d6c7b] dark:text-[#9aa8b6] truncate">
                         {dep.fromName}
                       </div>
                     </div>
 
-                    <div className="flex flex-col items-center px-2">
-                      <span className="text-[10px] font-bold text-[#8595a4] mb-1">
+                    <div className="flex flex-col items-center px-1 sm:px-2 shrink-0">
+                      <span className="text-[10px] font-bold text-[#8595a4] mb-1 whitespace-nowrap">
                         {dep.duration}
                       </span>
-                      <div className="w-16 sm:w-20 h-px bg-[#ced0d4] dark:bg-[#324250] relative">
+                      <div className="w-10 sm:w-20 h-px bg-[#ced0d4] dark:bg-[#324250] relative">
                         <div className="w-1.5 h-1.5 rounded-full bg-[#0064e0] absolute right-0 top-1/2 -translate-y-1/2" />
                       </div>
                     </div>
 
-                    <div className="text-right sm:text-left">
-                      <div className="text-base font-bold text-[#0a1317] dark:text-white tabular-nums">
+                    <div className="min-w-0 text-right sm:text-left">
+                      <div className="text-sm sm:text-base font-bold text-[#0a1317] dark:text-white tabular-nums">
                         {dep.arrTime}
                       </div>
-                      <div className="text-xs text-[#5d6c7b] dark:text-[#9aa8b6] truncate max-w-[130px]">
+                      <div className="text-xs text-[#5d6c7b] dark:text-[#9aa8b6] truncate">
                         {dep.toName}
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between sm:flex-col sm:items-end gap-2">
+                  <div className="flex flex-wrap items-center justify-between sm:flex-col sm:items-end gap-2">
                     <div className="text-base font-bold text-[#0a1317] dark:text-[#31a24c] tabular-nums">
                       {dep.fare}
                     </div>
@@ -309,7 +309,7 @@ export default function Timetable() {
                           href={HRTC_PORTALS.onlineBooking}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-3 py-2 rounded-full bg-[#f1f4f7] dark:bg-[#142029] border border-[#ced0d4] dark:border-[#324250] text-[#0a1317] dark:text-white text-xs font-bold no-underline hover:no-underline"
+                          className="inline-flex items-center gap-1 min-h-[38px] px-3.5 py-2 rounded-full bg-[#f1f4f7] dark:bg-[#142029] border border-[#ced0d4] dark:border-[#324250] text-[#0a1317] dark:text-white text-xs font-bold no-underline hover:no-underline"
                         >
                           <span>Book</span>
                           <ExternalLink size={11} />
@@ -318,7 +318,7 @@ export default function Timetable() {
                       <button
                         type="button"
                         onClick={() => navigate(`/track?route=${encodeURIComponent(dep.routeId)}`)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0064e0] active:bg-[#0457cb] text-white text-xs font-bold transition-colors"
+                        className="inline-flex items-center gap-1.5 min-h-[38px] px-4 py-2 rounded-full bg-[#0064e0] active:bg-[#0457cb] text-white text-xs font-bold transition-colors"
                       >
                         <Navigation size={13} />
                         <span>Track Live</span>

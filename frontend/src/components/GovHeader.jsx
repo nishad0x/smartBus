@@ -96,14 +96,14 @@ export default function GovHeader({
       className="sticky top-0 z-50 w-full bg-white dark:bg-[#0a1317] border-b border-[#dee3e9] dark:border-[#22303c] transition-colors"
       role="banner"
     >
-      <div className="max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      <div className="max-w-[1280px] mx-auto px-2.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-2">
         {/* Brand & Drawer Toggle */}
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 shrink">
           {isAuthed && (
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event("smartbus:toggle-sidebar"))}
-              className="w-10 h-10 -ml-1 flex items-center justify-center text-[#1c1e21] dark:text-[#f1f4f7] bg-[#f1f4f7] dark:bg-[#142029] rounded-full transition-colors focus:outline-none"
+              className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 flex items-center justify-center text-[#1c1e21] dark:text-[#f1f4f7] bg-[#f1f4f7] dark:bg-[#142029] rounded-full transition-colors focus:outline-none"
               aria-label="Open navigation menu"
             >
               <Menu size={18} strokeWidth={2.2} />
@@ -112,15 +112,15 @@ export default function GovHeader({
 
           <Link
             to="/welcome"
-            className="flex items-center gap-2.5 group focus:outline-none no-underline hover:no-underline"
+            className="flex items-center gap-2 sm:gap-2.5 min-w-0 group focus:outline-none no-underline hover:no-underline"
           >
-            <SmartBusLogo className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl shrink-0" />
-            <div className="flex flex-col leading-none">
-              <div className="flex items-center text-[20px] sm:text-[22px] tracking-tight">
+            <SmartBusLogo className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl shrink-0" />
+            <div className="flex flex-col leading-none min-w-0">
+              <div className="flex items-center text-[18px] sm:text-[22px] tracking-tight">
                 <span className="font-bold text-[#0a1317] dark:text-white">smart</span>
                 <span className="font-bold text-[#0064e0] dark:text-[#3b8ef5]">Bus</span>
               </div>
-              <span className="text-[10px] sm:text-[11px] font-semibold text-[#5d6c7b] dark:text-[#9aa8b6] tracking-tight mt-0.5">
+              <span className="text-[10px] sm:text-[11px] font-semibold text-[#5d6c7b] dark:text-[#9aa8b6] tracking-tight mt-0.5 truncate">
                 @HimachalPradesh
               </span>
             </div>
@@ -156,7 +156,7 @@ export default function GovHeader({
         </nav>
 
         {/* Right Circular Controls + Cobalt Action */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           {!isOnline ? (
             <span
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#f7b928] text-[#0a1317]"
@@ -180,18 +180,18 @@ export default function GovHeader({
             <button
               type="button"
               onClick={handleNoticesClick}
-              className="relative w-10 h-10 flex items-center justify-center text-[#1c1e21] dark:text-[#f1f4f7] bg-[#f1f4f7] active:bg-[#dee3e9] dark:bg-[#142029] rounded-full transition-colors focus:outline-none"
+              className="relative w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-[#1c1e21] dark:text-[#f1f4f7] bg-[#f1f4f7] active:bg-[#dee3e9] dark:bg-[#142029] rounded-full transition-colors focus:outline-none"
               aria-label={t("nav.notices")}
               title={t("nav.notices")}
             >
               <Bell size={17} strokeWidth={2} />
               {effectiveNoticesCount > 0 && (
-                <span className="absolute top-2 right-2 w-2 h-2 bg-[#e41e3f] rounded-full ring-2 ring-white dark:ring-[#0a1317]" />
+                <span className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 w-2 h-2 bg-[#e41e3f] rounded-full ring-2 ring-white dark:ring-[#0a1317]" />
               )}
             </button>
 
             {noticesOpen && (
-              <div className="absolute right-0 mt-2 w-72 sm:w-80 bg-white dark:bg-[#111b22] border border-[#dee3e9] dark:border-[#25333f] rounded-2xl shadow-[0_1px_4px_rgba(20,22,26,0.2)] z-50 overflow-hidden">
+              <div className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-[60px] sm:top-auto sm:mt-2 sm:w-80 bg-white dark:bg-[#111b22] border border-[#dee3e9] dark:border-[#25333f] rounded-2xl shadow-[0_4px_16px_rgba(20,22,26,0.16)] z-50 overflow-hidden">
                 <div className="px-4 py-3 border-b border-[#dee3e9] dark:border-[#25333f] flex items-center justify-between">
                   <span className="text-xs font-bold text-[#0a1317] dark:text-white">
                     {t("nav.notices")}
@@ -199,10 +199,10 @@ export default function GovHeader({
                   <button
                     type="button"
                     onClick={() => setNoticesOpen(false)}
-                    className="p-1 text-[#5d6c7b] hover:text-[#0a1317] dark:hover:text-white rounded-full"
+                    className="w-8 h-8 flex items-center justify-center text-[#5d6c7b] hover:text-[#0a1317] dark:hover:text-white rounded-full"
                     aria-label="Close notices"
                   >
-                    <X size={14} />
+                    <X size={15} />
                   </button>
                 </div>
                 <div className="divide-y divide-[#dee3e9] dark:divide-[#25333f] max-h-64 overflow-y-auto">
@@ -258,7 +258,7 @@ export default function GovHeader({
             <button
               type="button"
               onClick={() => setLangOpen((prev) => !prev)}
-              className="h-10 px-3 flex items-center gap-1.5 rounded-full text-xs font-bold text-[#1c1e21] dark:text-[#f1f4f7] bg-[#f1f4f7] active:bg-[#dee3e9] dark:bg-[#142029] transition-colors focus:outline-none"
+              className="h-9 sm:h-10 px-2.5 sm:px-3 flex items-center gap-1 sm:gap-1.5 rounded-full text-xs font-bold text-[#1c1e21] dark:text-[#f1f4f7] bg-[#f1f4f7] active:bg-[#dee3e9] dark:bg-[#142029] transition-colors focus:outline-none shrink-0"
               aria-expanded={langOpen}
               aria-label="Select Language"
             >
@@ -294,7 +294,7 @@ export default function GovHeader({
           {/* Theme Toggle */}
           <button
             type="button"
-            className="w-10 h-10 flex items-center justify-center rounded-full text-[#1c1e21] dark:text-[#f1f4f7] bg-[#f1f4f7] active:bg-[#dee3e9] dark:bg-[#142029] transition-colors focus:outline-none"
+            className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full text-[#1c1e21] dark:text-[#f1f4f7] bg-[#f1f4f7] active:bg-[#dee3e9] dark:bg-[#142029] transition-colors focus:outline-none shrink-0"
             onClick={onToggleTheme}
             aria-label="Toggle theme"
             title={themeLabel === "night" ? t("app.day") : t("app.night")}
@@ -323,10 +323,10 @@ export default function GovHeader({
           ) : (
             <Link
               to="/login"
-              className="inline-flex items-center gap-1.5 h-10 px-4 sm:px-5 rounded-full bg-[#0064e0] active:bg-[#0457cb] !text-white text-[13px] font-bold tracking-[-0.14px] transition-colors no-underline hover:no-underline"
+              className="hidden sm:inline-flex items-center gap-1.5 h-10 px-4 sm:px-5 rounded-full bg-[#0064e0] active:bg-[#0457cb] !text-white text-[13px] font-bold tracking-[-0.14px] transition-colors no-underline hover:no-underline"
             >
               <LogIn size={14} />
-              <span className="hidden sm:inline">{t("app.login")}</span>
+              <span>{t("app.login")}</span>
             </Link>
           )}
         </div>

@@ -55,16 +55,16 @@ export default function HrtcServices() {
   const refundAmt = Math.max(0, parsedFare - deductionAmt);
 
   return (
-    <div className="relative min-h-dvh bg-white dark:bg-[#0a1317] flex flex-col font-sans text-[#1c1e21] dark:text-[#f1f4f7] pb-16 md:pb-0 transition-colors overflow-x-hidden">
+    <div className="relative min-h-dvh bg-white dark:bg-[#0a1317] flex flex-col font-sans text-[#1c1e21] dark:text-[#f1f4f7] pb-[calc(72px+env(safe-area-inset-bottom,0px))] md:pb-0 transition-colors overflow-x-hidden">
       <HimalayanBackdrop />
       <GovHeader
         onToggleTheme={toggleTheme}
         themeLabel={theme === "dark" ? "night" : "day"}
       />
 
-      <main className="page-enter relative z-10 flex-1 w-full max-w-[1040px] mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-6">
+      <main className="page-enter relative z-10 flex-1 w-full max-w-[1040px] mx-auto px-3 sm:px-6 py-4 sm:py-8 space-y-5 sm:space-y-6">
         {/* Official Helplines & Booking Banner */}
-        <section className="bg-white dark:bg-[#111b22] rounded-[32px] border border-[#dee3e9] dark:border-[#22303c] p-5 sm:p-8 space-y-5">
+        <section className="bg-white dark:bg-[#111b22] rounded-[24px] sm:rounded-[32px] border border-[#dee3e9] dark:border-[#22303c] p-4 sm:p-8 space-y-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f1f4f7] dark:bg-[#142029] text-[11px] font-bold text-[#0a1317] dark:text-white mb-2">
@@ -159,7 +159,7 @@ export default function HrtcServices() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-colors ${
+                  className={`inline-flex items-center gap-1.5 min-h-[38px] px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-colors ${
                     activeTab === tab.id
                       ? "bg-[#0a1317] text-white dark:bg-white dark:text-[#0a1317]"
                       : "bg-white dark:bg-[#111b22] text-[#1c1e21] dark:text-[#f1f4f7] border border-[#ced0d4] dark:border-[#324250]"
@@ -186,13 +186,13 @@ export default function HrtcServices() {
                 value={standQuery}
                 onChange={(e) => setStandQuery(e.target.value)}
                 placeholder="Search bus stand (e.g. Shimla, Solan, Manali, Delhi, Chandigarh)..."
-                className="w-full h-11 pl-11 pr-10 rounded-full border border-[#ced0d4] dark:border-[#324250] bg-[#f1f4f7] dark:bg-[#142029] text-sm font-medium text-[#1c1e21] dark:text-white focus:outline-none focus:bg-white dark:focus:bg-[#0a1317] focus:border-2 focus:border-[#1876f2]"
+                className="w-full h-11 pl-11 pr-11 rounded-full border border-[#ced0d4] dark:border-[#324250] bg-[#f1f4f7] dark:bg-[#142029] text-base sm:text-sm font-medium text-[#1c1e21] dark:text-white focus:outline-none focus:bg-white dark:focus:bg-[#0a1317] focus:border-2 focus:border-[#1876f2]"
               />
               {standQuery && (
                 <button
                   type="button"
                   onClick={() => setStandQuery("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-[#5d6c7b]"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-[#5d6c7b]"
                   aria-label="Clear search"
                 >
                   <X size={15} />
@@ -353,7 +353,7 @@ export default function HrtcServices() {
                         setTicketType(mode.id);
                         setSelectedRuleIdx(0);
                       }}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${
+                      className={`min-h-[38px] px-4 py-2 rounded-full text-xs font-bold transition-colors ${
                         ticketType === mode.id
                           ? "bg-[#0a1317] text-white dark:bg-white dark:text-[#0a1317]"
                           : "bg-[#f1f4f7] dark:bg-[#142029] text-[#5d6c7b]"
@@ -375,7 +375,7 @@ export default function HrtcServices() {
                     min="0"
                     value={fareInput}
                     onChange={(e) => setFareInput(e.target.value)}
-                    className="w-full h-11 px-3.5 rounded-lg border border-[#ced0d4] dark:border-[#324250] bg-white dark:bg-[#0a1317] text-sm font-bold tabular-nums text-[#1c1e21] dark:text-white focus:outline-none focus:border-2 focus:border-[#1876f2]"
+                    className="w-full h-11 px-3.5 rounded-lg border border-[#ced0d4] dark:border-[#324250] bg-white dark:bg-[#0a1317] text-base sm:text-sm font-bold tabular-nums text-[#1c1e21] dark:text-white focus:outline-none focus:border-2 focus:border-[#1876f2]"
                   />
                 </div>
 

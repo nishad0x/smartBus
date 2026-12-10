@@ -194,7 +194,7 @@ export default function SidebarNavigation() {
                   key={l.code}
                   type="button"
                   onClick={() => i18n.changeLanguage(l.code)}
-                  className={`flex-1 py-1.5 rounded-full text-[11px] font-bold transition-colors border ${
+                  className={`flex-1 min-h-[38px] py-2 rounded-full text-[11px] font-bold transition-colors border ${
                     currentLang === l.code
                       ? "bg-[#0a1317] text-white border-[#0a1317] dark:bg-white dark:text-[#0a1317] dark:border-white"
                       : "bg-white dark:bg-[#111b22] text-[#1c1e21] dark:text-[#f1f4f7] border-[#ced0d4] dark:border-[#324250]"

@@ -502,7 +502,7 @@ export default function CommuterSearch({ user, role }) {
             <button
               type="button"
               onClick={() => setActiveTracking(null)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white dark:bg-[#111b22] border border-[#ced0d4] dark:border-[#324250] text-xs font-bold text-[#1c1e21] dark:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-[38px] px-4 py-2 rounded-full bg-white dark:bg-[#111b22] border border-[#ced0d4] dark:border-[#324250] text-xs font-bold text-[#1c1e21] dark:text-white transition-colors"
             >
               <ArrowLeft size={14} />
               <span>{t("tracking.returnSearch")}</span>
@@ -558,7 +558,7 @@ export default function CommuterSearch({ user, role }) {
         )}
 
         {/* Search & Point-to-Point Finder Hero Card (32px rounding, hairline-soft border) */}
-        <section className="bg-white dark:bg-[#111b22] rounded-[32px] border border-[#dee3e9] dark:border-[#22303c] p-5 sm:p-8 space-y-5">
+        <section className="bg-white dark:bg-[#111b22] rounded-[24px] sm:rounded-[32px] border border-[#dee3e9] dark:border-[#22303c] p-4 sm:p-8 space-y-4 sm:space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h1 className="heading-editorial text-[24px] sm:text-[32px] font-medium tracking-tight text-[#0a1317] dark:text-white leading-tight m-0">
@@ -583,11 +583,11 @@ export default function CommuterSearch({ user, role }) {
           </div>
 
           {/* Search Mode Pill Tabs */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <button
               type="button"
               onClick={() => setSearchMode("quick")}
-              className={`px-4 py-2 rounded-full text-xs font-bold transition-colors ${
+              className={`min-h-[38px] px-4 py-2 rounded-full text-xs font-bold transition-colors ${
                 searchMode === "quick"
                   ? "bg-[#0a1317] text-white dark:bg-white dark:text-[#0a1317]"
                   : "bg-white dark:bg-[#111b22] text-[#1c1e21] dark:text-[#f1f4f7] border border-[#ced0d4] dark:border-[#324250]"
@@ -598,7 +598,7 @@ export default function CommuterSearch({ user, role }) {
             <button
               type="button"
               onClick={() => setSearchMode("planner")}
-              className={`px-4 py-2 rounded-full text-xs font-bold transition-colors ${
+              className={`min-h-[38px] px-4 py-2 rounded-full text-xs font-bold transition-colors ${
                 searchMode === "planner"
                   ? "bg-[#0a1317] text-white dark:bg-white dark:text-[#0a1317]"
                   : "bg-white dark:bg-[#111b22] text-[#1c1e21] dark:text-[#f1f4f7] border border-[#ced0d4] dark:border-[#324250]"
@@ -757,7 +757,7 @@ export default function CommuterSearch({ user, role }) {
                 {selectedStopBoard.enquiryPhone && (
                   <a
                     href={`tel:${selectedStopBoard.enquiryPhone.replace(/[^0-9+]/g, "")}`}
-                    className="inline-flex items-center gap-1.5 mt-1.5 px-3 py-1 rounded-full bg-[#f1f4f7] dark:bg-[#142029] text-xs font-bold text-[#0064e0] dark:text-[#3b8ef5] no-underline hover:no-underline"
+                    className="inline-flex items-center gap-1.5 mt-1.5 min-h-[32px] px-3 py-1 rounded-full bg-[#f1f4f7] dark:bg-[#142029] text-xs font-bold text-[#0064e0] dark:text-[#3b8ef5] no-underline hover:no-underline"
                   >
                     <Phone size={12} />
                     <span>Stand Enquiry: {selectedStopBoard.enquiryPhone}</span>
@@ -998,7 +998,7 @@ export default function CommuterSearch({ user, role }) {
                       key={tab.id}
                       type="button"
                       onClick={() => setRouteFilter(tab.id)}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors ${
+                      className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors ${
                         routeFilter === tab.id
                           ? "bg-[#0a1317] text-white dark:bg-white dark:text-[#0a1317]"
                           : "bg-white dark:bg-[#111b22] text-[#1c1e21] dark:text-[#f1f4f7] border border-[#ced0d4] dark:border-[#324250]"

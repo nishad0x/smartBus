@@ -340,7 +340,7 @@ export default function LocationTable({
   const pinned = isFavorite ? isFavorite(activeRouteId) : false;
 
   return (
-    <div className="w-full space-y-4 pb-24 md:pb-6">
+    <div className="w-full space-y-4 pb-28 md:pb-6">
       {toastMsg && (
         <div className="bg-[#0a1317] text-white rounded-full px-5 py-3 flex items-center gap-2.5 text-xs font-bold">
           <CheckCircle2 size={16} className="text-[#31a24c] shrink-0" />
@@ -374,35 +374,35 @@ export default function LocationTable({
       )}
 
       {/* Header + Where-is-my-Bus Live Banner */}
-      <section className="bg-white dark:bg-[#111b22] rounded-[32px] border border-[#dee3e9] dark:border-[#22303c] overflow-hidden">
-        <div className="px-5 sm:px-7 pt-6 pb-4 border-b border-[#dee3e9] dark:border-[#22303c] flex items-start justify-between gap-3">
+      <section className="bg-white dark:bg-[#111b22] rounded-[24px] sm:rounded-[32px] border border-[#dee3e9] dark:border-[#22303c] overflow-hidden">
+        <div className="px-4 sm:px-7 pt-5 sm:pt-6 pb-4 border-b border-[#dee3e9] dark:border-[#22303c] flex flex-col sm:flex-row sm:items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap mb-2">
-              <span className="px-3 py-0.5 rounded-full bg-[#f1f4f7] dark:bg-[#142029] text-[#0a1317] dark:text-white text-[11px] font-bold">
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap mb-2">
+              <span className="px-3 py-1 rounded-full bg-[#f1f4f7] dark:bg-[#142029] text-[#0a1317] dark:text-white text-[11px] font-bold">
                 {activeBus?.busId || activeRouteId}
               </span>
-              <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${occupancyBadge(occupancy)}`}>
+              <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap ${occupancyBadge(occupancy)}`}>
                 <Users size={11} />
                 {occupancy}
               </span>
               {activeRoute.fareRange && (
-                <span className="px-2.5 py-0.5 rounded-full bg-[#f1f4f7] dark:bg-[#142029] text-[#0064e0] dark:text-[#3b8ef5] text-[11px] font-bold">
+                <span className="px-2.5 py-1 rounded-full bg-[#f1f4f7] dark:bg-[#142029] text-[#0064e0] dark:text-[#3b8ef5] text-[11px] font-bold whitespace-nowrap">
                   {activeRoute.fareRange}
                 </span>
               )}
             </div>
 
-            <h1 className="heading-editorial text-[20px] sm:text-[26px] font-medium text-[#0a1317] dark:text-white m-0 leading-snug">
+            <h1 className="heading-editorial text-[19px] sm:text-[26px] font-medium text-[#0a1317] dark:text-white m-0 leading-snug">
               {activeRoute.name}
             </h1>
-            <div className="text-xs text-[#5d6c7b] dark:text-[#9aa8b6] mt-1 flex items-center gap-2 flex-wrap">
+            <div className="text-xs text-[#5d6c7b] dark:text-[#9aa8b6] mt-1 flex items-center gap-x-2 gap-y-0.5 flex-wrap">
               <span>{activeRoute.busType || activeRoute.agency || "Public Transit"}</span>
               {activeRoute.frequency && <span>· {activeRoute.frequency}</span>}
               <span>· {formatFreshness(activeBus?.timestamp || lastPingAt)}</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
             <button
               type="button"
               onClick={handleManualRefresh}
@@ -433,11 +433,11 @@ export default function LocationTable({
             <button
               type="button"
               onClick={handleWhatsAppShare}
-              className="w-10 h-10 sm:w-auto sm:px-4 rounded-full bg-[#31a24c] text-white flex items-center justify-center gap-1.5 text-xs font-bold transition-colors"
+              className="h-10 px-3.5 sm:px-4 rounded-full bg-[#31a24c] text-white flex items-center justify-center gap-1.5 text-xs font-bold transition-colors"
               title="Share on WhatsApp"
             >
               <MessageCircle size={15} />
-              <span className="hidden sm:inline">WhatsApp</span>
+              <span>WhatsApp</span>
             </button>
             <button
               type="button"
@@ -452,10 +452,10 @@ export default function LocationTable({
         </div>
 
         {/* Active Bus Switcher & Direction Bar */}
-        <div className="px-5 sm:px-7 py-3 bg-[#f1f4f7] dark:bg-[#142029] border-b border-[#dee3e9] dark:border-[#22303c] flex flex-wrap items-center justify-between gap-2.5">
+        <div className="px-4 sm:px-7 py-3 bg-[#f1f4f7] dark:bg-[#142029] border-b border-[#dee3e9] dark:border-[#22303c] flex flex-wrap items-center justify-between gap-2.5">
           {routeBuses.length > 1 ? (
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-              <span className="text-[11px] font-bold text-[#5d6c7b] mr-1">Active buses:</span>
+            <div className="flex items-center gap-1.5 overflow-x-auto max-w-full no-scrollbar">
+              <span className="text-[11px] font-bold text-[#5d6c7b] mr-1 shrink-0">Active buses:</span>
               {routeBuses.map((b) => (
                 <button
                   key={b.busId}
@@ -464,7 +464,7 @@ export default function LocationTable({
                     setSelectedBusId(b.busId);
                     if (b.direction) setDirection(b.direction);
                   }}
-                  className={`px-3 py-1 rounded-full text-xs font-bold transition-colors whitespace-nowrap ${
+                  className={`min-h-[36px] px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors whitespace-nowrap ${
                     activeBus?.busId === b.busId
                       ? "bg-[#0a1317] text-white dark:bg-white dark:text-[#0a1317]"
                       : "bg-white dark:bg-[#111b22] border border-[#ced0d4] dark:border-[#324250] text-[#1c1e21] dark:text-[#f1f4f7]"
@@ -483,7 +483,7 @@ export default function LocationTable({
           <button
             type="button"
             onClick={() => setDirection((d) => (d === "outbound" ? "return" : "outbound"))}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white dark:bg-[#111b22] border border-[#ced0d4] dark:border-[#324250] text-xs font-bold text-[#1c1e21] dark:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full bg-white dark:bg-[#111b22] border border-[#ced0d4] dark:border-[#324250] text-xs font-bold text-[#1c1e21] dark:text-white transition-colors"
           >
             <ArrowLeftRight size={13} />
             <span>{direction === "outbound" ? "Switch to Return" : "Return Trip"}</span>
@@ -491,8 +491,8 @@ export default function LocationTable({
         </div>
 
         {/* Live Bus Location Strip */}
-        <div className="px-5 sm:px-7 py-4 bg-[#0064e0] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="px-4 sm:px-7 py-4 bg-[#0064e0] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start sm:items-center gap-3 min-w-0">
             <span className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center shrink-0">
               <Navigation size={17} />
             </span>
@@ -504,7 +504,7 @@ export default function LocationTable({
                   ? `Crossed ${currentStand?.name}`
                   : `Stopped at ${currentStand?.name}`}
               </div>
-              <div className="text-sm sm:text-base font-bold truncate">
+              <div className="text-sm sm:text-base font-bold leading-snug">
                 {isTerminal
                   ? `Reached ${nextStop?.name}`
                   : `Next: ${nextStop?.name} · in ~${nextEtaMins} min (${kmToNext} km)`}
@@ -524,16 +524,16 @@ export default function LocationTable({
       </section>
 
       {/* Where is my Train Style Vertical Route Timeline */}
-      <section className="bg-white dark:bg-[#111b22] rounded-[32px] border border-[#dee3e9] dark:border-[#22303c] overflow-hidden">
+      <section className="bg-white dark:bg-[#111b22] rounded-[24px] sm:rounded-[32px] border border-[#dee3e9] dark:border-[#22303c] overflow-hidden">
         {/* Column Headers */}
-        <div className="px-4 sm:px-7 py-3 bg-[#f1f4f7] dark:bg-[#142029] border-b border-[#dee3e9] dark:border-[#22303c] flex items-center text-[11px] font-bold uppercase tracking-wider text-[#5d6c7b] dark:text-[#9aa8b6]">
-          <div className="w-[74px] sm:w-[92px] shrink-0">Time / Dist</div>
-          <div className="w-9 shrink-0 text-center">Track</div>
-          <div className="flex-1 pl-2">Bus Stand & Live Status</div>
+        <div className="px-3.5 sm:px-7 py-3 bg-[#f1f4f7] dark:bg-[#142029] border-b border-[#dee3e9] dark:border-[#22303c] flex items-center text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#5d6c7b] dark:text-[#9aa8b6]">
+          <div className="w-[66px] sm:w-[92px] shrink-0">Time / Dist</div>
+          <div className="w-8 sm:w-9 shrink-0 text-center">Track</div>
+          <div className="flex-1 pl-2">Bus Stand & Status</div>
           <div className="w-10 text-right shrink-0">Alert</div>
         </div>
 
-        <div className="px-4 sm:px-7 py-4">
+        <div className="px-3.5 sm:px-7 py-3 sm:py-4">
           {routeStops.map((stop, idx) => {
             const isPast = idx < safeCurrentIndex;
             const isCurrent = idx === safeCurrentIndex;
@@ -550,7 +550,7 @@ export default function LocationTable({
                 {/* Stop Row */}
                 <div className="flex items-stretch">
                   {/* Left: Scheduled Time + KM */}
-                  <div className="w-[74px] sm:w-[92px] shrink-0 py-3 pr-2 flex flex-col justify-center">
+                  <div className="w-[66px] sm:w-[92px] shrink-0 py-3 pr-1.5 sm:pr-2 flex flex-col justify-center">
                     <span
                       className={`text-xs sm:text-[13px] font-bold tabular-nums ${
                         isPast
@@ -568,7 +568,7 @@ export default function LocationTable({
                   </div>
 
                   {/* Center: Continuous Track Spine + Node */}
-                  <div className="w-9 shrink-0 relative flex flex-col items-center justify-center">
+                  <div className="w-8 sm:w-9 shrink-0 relative flex flex-col items-center justify-center">
                     {/* Upper Spine */}
                     {idx > 0 && (
                       <div
@@ -613,9 +613,9 @@ export default function LocationTable({
                     }`}
                   >
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
+                      <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                         <span
-                          className={`text-sm sm:text-[15px] font-bold truncate ${
+                          className={`text-[13px] sm:text-[15px] font-bold leading-snug ${
                             isPast
                               ? "text-[#5d6c7b] dark:text-[#9aa8b6]"
                               : "text-[#0a1317] dark:text-white"
@@ -626,10 +626,10 @@ export default function LocationTable({
                         {stop.enquiryPhone && (
                           <a
                             href={`tel:${stop.enquiryPhone.replace(/[^0-9+]/g, "")}`}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#f1f4f7] dark:bg-[#142029] text-[10px] font-bold text-[#0064e0] dark:text-[#3b8ef5] no-underline hover:no-underline shrink-0"
+                            className="inline-flex items-center gap-1 min-h-[28px] px-2.5 py-1 rounded-full bg-[#f1f4f7] dark:bg-[#142029] text-[10px] sm:text-[11px] font-bold text-[#0064e0] dark:text-[#3b8ef5] no-underline hover:no-underline shrink-0"
                             title={`Call ${stop.name} Enquiry`}
                           >
-                            <Phone size={9} />
+                            <Phone size={10} />
                             <span>{stop.enquiryPhone}</span>
                           </a>
                         )}
@@ -654,7 +654,7 @@ export default function LocationTable({
                       <button
                         type="button"
                         onClick={() => toggleAlarm(stop.id, stop.name, idx)}
-                        className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                        className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors ${
                           hasAlarm
                             ? "bg-[#0064e0] text-white"
                             : "bg-[#f1f4f7] dark:bg-[#142029] text-[#5d6c7b] hover:text-[#0064e0]"
@@ -671,21 +671,21 @@ export default function LocationTable({
                 {/* Live Moving Bus Segment Between Stops (Where is my Train signature!) */}
                 {showBusAfterStop && (
                   <div className="flex items-stretch">
-                    <div className="w-[74px] sm:w-[92px] shrink-0 py-2 pr-2 flex items-center">
+                    <div className="w-[66px] sm:w-[92px] shrink-0 py-2 pr-1.5 sm:pr-2 flex items-center">
                       <span className="text-[10px] font-bold text-[#0064e0] dark:text-[#3b8ef5] uppercase">
                         Live
                       </span>
                     </div>
-                    <div className="w-9 shrink-0 relative flex items-center justify-center py-2">
+                    <div className="w-8 sm:w-9 shrink-0 relative flex items-center justify-center py-2">
                       <div className="absolute top-0 bottom-1/2 w-[3px] -translate-x-1/2 left-1/2 bg-[#0064e0] dark:bg-[#3b8ef5]" />
                       <div className="absolute top-1/2 bottom-0 w-[3px] -translate-x-1/2 left-1/2 bg-[#dee3e9] dark:bg-[#25333f]" />
                       <div className="relative z-10 w-8 h-8 rounded-full bg-[#0064e0] text-white flex items-center justify-center ring-4 ring-[#0064e0]/20">
                         <Bus size={15} className="animate-pulse" />
                       </div>
                     </div>
-                    <div className="flex-1 min-w-0 pl-2.5 py-2 flex items-center">
-                      <div className="w-full px-3.5 py-2 rounded-xl bg-[#f1f4f7] dark:bg-[#142029] border border-[#0064e0]/40 flex items-center justify-between gap-2 text-xs">
-                        <span className="font-bold text-[#0a1317] dark:text-white truncate">
+                    <div className="flex-1 min-w-0 pl-2 sm:pl-2.5 py-2 flex items-center">
+                      <div className="w-full px-3 py-2 rounded-xl bg-[#f1f4f7] dark:bg-[#142029] border border-[#0064e0]/40 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs">
+                        <span className="font-bold text-[#0a1317] dark:text-white leading-snug">
                           On the way to {nextStop?.name}
                         </span>
                         <span className="font-bold text-[#0064e0] dark:text-[#3b8ef5] tabular-nums shrink-0">
@@ -702,7 +702,7 @@ export default function LocationTable({
       </section>
 
       {/* Sticky Mobile Quick-Action Rail */}
-      <div className="md:hidden fixed bottom-[63px] inset-x-0 z-30 bg-white dark:bg-[#0a1317] border-t border-[#dee3e9] dark:border-[#22303c] px-4 py-2.5 shadow-[0_1px_4px_rgba(20,22,26,0.2)] flex items-center justify-between gap-3">
+      <div className="md:hidden fixed bottom-[calc(62px+env(safe-area-inset-bottom,0px))] inset-x-0 z-30 bg-white dark:bg-[#0a1317] border-t border-[#dee3e9] dark:border-[#22303c] px-4 py-2.5 shadow-[0_1px_4px_rgba(20,22,26,0.2)] flex items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[11px] font-bold text-[#5d6c7b] dark:text-[#9aa8b6] truncate">
             {isTerminal ? "Arrived" : `Next · ${nextStop?.name}`}
@@ -714,7 +714,7 @@ export default function LocationTable({
         <button
           type="button"
           onClick={handleWhatsAppShare}
-          className="px-4 py-2 rounded-full bg-[#0064e0] active:bg-[#0457cb] text-white text-xs font-bold shrink-0"
+          className="min-h-[38px] px-4 py-2 rounded-full bg-[#0064e0] active:bg-[#0457cb] text-white text-xs font-bold shrink-0"
         >
           Share ETA
         </button>

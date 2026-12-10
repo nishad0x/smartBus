@@ -100,16 +100,16 @@ export default function Login() {
     "w-full h-11 px-3.5 rounded-lg border border-[#ced0d4] dark:border-[#324250] bg-white dark:bg-[#0a1317] text-[#1c1e21] dark:text-white focus:outline-none focus:border-2 focus:border-[#1876f2] text-base sm:text-sm";
 
   return (
-    <div className="relative min-h-dvh flex flex-col bg-white dark:bg-[#0a1317] font-sans pb-16 md:pb-0 transition-colors overflow-x-hidden">
+    <div className="relative min-h-dvh flex flex-col bg-white dark:bg-[#0a1317] font-sans pb-[calc(72px+env(safe-area-inset-bottom,0px))] md:pb-0 transition-colors overflow-x-hidden">
       <HimalayanBackdrop />
       <GovHeader
         onToggleTheme={toggleTheme}
         themeLabel={theme === "dark" ? "night" : "day"}
       />
 
-      <main className="relative z-10 flex-1 flex items-center justify-center px-4 py-8">
+      <main className="relative z-10 flex-1 flex items-center justify-center px-3 sm:px-4 py-5 sm:py-8">
         <div className="page-enter w-full max-w-[400px]">
-          <div className="bg-white dark:bg-[#111b22] rounded-[32px] border border-[#dee3e9] dark:border-[#22303c] p-6 sm:p-8">
+          <div className="bg-white dark:bg-[#111b22] rounded-[24px] sm:rounded-[32px] border border-[#dee3e9] dark:border-[#22303c] p-5 sm:p-8">
             <div className="flex flex-col items-center text-center mb-6">
               <SmartBusLogo className="w-14 h-14 rounded-2xl mb-3" />
               <h1 className="heading-editorial text-[24px] font-medium text-[#0a1317] dark:text-white m-0">

@@ -143,7 +143,7 @@ export default function OperatorDemo() {
   useEffect(() => () => stop(), []);
 
   const inputClass =
-    "w-full h-11 px-3.5 rounded-lg border border-[#ced0d4] dark:border-[#324250] bg-white dark:bg-[#0a1317] text-sm font-medium text-[#1c1e21] dark:text-white focus:outline-none focus:border-2 focus:border-[#1876f2]";
+    "w-full h-11 px-3.5 rounded-lg border border-[#ced0d4] dark:border-[#324250] bg-white dark:bg-[#0a1317] text-base sm:text-sm font-medium text-[#1c1e21] dark:text-white focus:outline-none focus:border-2 focus:border-[#1876f2]";
 
   return (
     <div className="min-h-dvh bg-white dark:bg-[#0a1317] flex flex-col font-sans text-[#1c1e21] dark:text-[#f1f4f7] transition-colors">
@@ -152,11 +152,11 @@ export default function OperatorDemo() {
         themeLabel={theme === "dark" ? "night" : "day"}
       />
 
-      <main className="page-enter flex-1 w-full max-w-[1040px] mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-5">
+      <main className="page-enter flex-1 w-full max-w-[1040px] mx-auto px-3 sm:px-6 py-4 sm:py-8 pb-8 space-y-5">
         <div className="flex items-center justify-between gap-3">
           <Link
             to="/track"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white dark:bg-[#111b22] border border-[#ced0d4] dark:border-[#324250] text-xs font-bold text-[#1c1e21] dark:text-white no-underline hover:no-underline"
+            className="inline-flex items-center gap-1.5 min-h-[38px] px-4 py-2 rounded-full bg-white dark:bg-[#111b22] border border-[#ced0d4] dark:border-[#324250] text-xs font-bold text-[#1c1e21] dark:text-white no-underline hover:no-underline"
           >
             <ArrowLeft size={14} />
             <span>Back to Live View</span>
@@ -178,8 +178,8 @@ export default function OperatorDemo() {
           </span>
         </div>
 
-        <section className="bg-white dark:bg-[#111b22] rounded-[32px] border border-[#dee3e9] dark:border-[#22303c] overflow-hidden">
-          <div className="px-5 sm:px-7 py-5 border-b border-[#dee3e9] dark:border-[#22303c] flex items-center justify-between gap-4">
+        <section className="bg-white dark:bg-[#111b22] rounded-[24px] sm:rounded-[32px] border border-[#dee3e9] dark:border-[#22303c] overflow-hidden">
+          <div className="px-4 sm:px-7 py-4 sm:py-5 border-b border-[#dee3e9] dark:border-[#22303c] flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-full bg-[#f1f4f7] dark:bg-[#142029] text-[#0064e0] dark:text-[#3b8ef5] flex items-center justify-center shrink-0">
                 <Bus size={20} />
@@ -197,7 +197,7 @@ export default function OperatorDemo() {
             </div>
           </div>
 
-          <div className="p-5 sm:p-7 space-y-6">
+          <div className="p-4 sm:p-7 space-y-5 sm:space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
                 <label className="block text-xs font-bold text-[#1c1e21] dark:text-[#f1f4f7] mb-1.5">
@@ -276,7 +276,7 @@ export default function OperatorDemo() {
                       key={occ}
                       type="button"
                       onClick={() => setOccupancy(occ)}
-                      className={`py-2.5 px-2 rounded-lg text-xs font-bold border transition-colors ${
+                      className={`min-h-[44px] py-2 px-1.5 sm:px-2 rounded-lg text-xs font-bold leading-tight border transition-colors ${
                         occupancy === occ
                           ? "bg-white dark:bg-[#142029] text-[#0143b5] dark:text-[#3b8ef5] border-2 border-[#0143b5] dark:border-[#1876f2]"
                           : "bg-white dark:bg-[#0a1317] text-[#1c1e21] dark:text-[#f1f4f7] border border-[#ced0d4] dark:border-[#324250]"

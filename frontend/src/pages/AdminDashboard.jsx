@@ -192,10 +192,10 @@ export default function AdminDashboard() {
   };
 
   const inputClass =
-    "w-full h-11 px-3 rounded-lg border border-[#ced0d4] dark:border-[#324250] bg-white dark:bg-[#0a1317] text-xs font-medium text-[#1c1e21] dark:text-white focus:outline-none focus:border-2 focus:border-[#1876f2]";
+    "w-full h-11 px-3 rounded-lg border border-[#ced0d4] dark:border-[#324250] bg-white dark:bg-[#0a1317] text-base sm:text-xs font-medium text-[#1c1e21] dark:text-white focus:outline-none focus:border-2 focus:border-[#1876f2]";
 
   return (
-    <div className="min-h-dvh pb-12 transition-colors bg-white text-[#1c1e21] dark:bg-[#0a1317] dark:text-[#f1f4f7] font-sans">
+    <div className="min-h-dvh pb-8 md:pb-12 transition-colors bg-white text-[#1c1e21] dark:bg-[#0a1317] dark:text-[#f1f4f7] font-sans">
       <GovHeader
         onToggleTheme={toggleTheme}
         themeLabel={theme === "dark" ? "night" : "day"}
@@ -297,7 +297,7 @@ export default function AdminDashboard() {
                           e.stopPropagation();
                           handleDeleteRoute(r.routeId);
                         }}
-                        className="p-2 rounded-full text-[#8595a4] hover:text-[#e41e3f] transition-colors"
+                        className="w-9 h-9 flex items-center justify-center rounded-full text-[#8595a4] hover:text-[#e41e3f] transition-colors shrink-0"
                         aria-label={`Delete ${r.routeId}`}
                       >
                         <Trash2 size={14} />
@@ -370,53 +370,82 @@ export default function AdminDashboard() {
                     </div>
                   </div>
 
-                  <div className="overflow-x-auto rounded-2xl border border-[#dee3e9] dark:border-[#22303c]">
+                  <div className="rounded-2xl border border-[#dee3e9] dark:border-[#22303c] overflow-hidden">
                     {stopsLoading ? (
                       <div className="text-xs text-[#5d6c7b] text-center py-8">Loading stops...</div>
+                    ) : stops.length === 0 ? (
+                      <div className="text-xs text-[#5d6c7b] text-center py-8 px-4">
+                        No stops added yet.
+                      </div>
                     ) : (
-                      <table className="w-full text-left text-xs border-collapse">
-                        <thead>
-                          <tr className="bg-[#f1f4f7] dark:bg-[#142029] border-b border-[#dee3e9] dark:border-[#22303c] text-[#5d6c7b]">
-                            <th className="px-4 py-3 font-bold">#</th>
-                            <th className="px-4 py-3 font-bold">Stop ID</th>
-                            <th className="px-4 py-3 font-bold">Name</th>
-                            <th className="px-4 py-3 font-bold hidden sm:table-cell">Coordinates</th>
-                            <th className="px-4 py-3 font-bold text-right">Action</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-[#dee3e9] dark:divide-[#22303c]">
-                          {stops.length === 0 ? (
-                            <tr>
-                              <td colSpan="5" className="px-4 py-8 text-center text-[#5d6c7b]">
-                                No stops added yet.
-                              </td>
-                            </tr>
-                          ) : (
-                            stops.map((s) => (
-                              <tr key={s.stopId}>
-                                <td className="px-4 py-3 font-bold text-[#0064e0] dark:text-[#3b8ef5] tabular-nums">
-                                  {s.sequence}
-                                </td>
-                                <td className="px-4 py-3 font-bold">{s.stopId}</td>
-                                <td className="px-4 py-3 text-[#444950] dark:text-[#9aa8b6]">{s.name_en}</td>
-                                <td className="px-4 py-3 text-[#8595a4] tabular-nums hidden sm:table-cell">
+                      <>
+                        {/* Mobile stacked list */}
+                        <div className="sm:hidden divide-y divide-[#dee3e9] dark:divide-[#22303c]">
+                          {stops.map((s) => (
+                            <div key={s.stopId} className="p-3.5 flex items-center justify-between gap-3">
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-2 text-xs font-bold">
+                                  <span className="text-[#0064e0] dark:text-[#3b8ef5] tabular-nums">#{s.sequence}</span>
+                                  <span className="text-[#0a1317] dark:text-white">{s.stopId}</span>
+                                </div>
+                                <div className="text-xs text-[#444950] dark:text-[#9aa8b6] mt-0.5 truncate">
+                                  {s.name_en}
+                                </div>
+                                <div className="text-[11px] text-[#8595a4] tabular-nums mt-0.5">
                                   {Number(s.lat).toFixed(4)}, {Number(s.lng).toFixed(4)}
-                                </td>
-                                <td className="px-4 py-3 text-right">
-                                  <button
-                                    type="button"
-                                    onClick={() => handleDeleteStop(s.stopId)}
-                                    className="p-1.5 rounded-full text-[#8595a4] hover:text-[#e41e3f]"
-                                    aria-label={`Delete ${s.stopId}`}
-                                  >
-                                    <Trash2 size={14} />
-                                  </button>
-                                </td>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteStop(s.stopId)}
+                                className="w-9 h-9 rounded-full bg-[#f1f4f7] dark:bg-[#142029] text-[#8595a4] hover:text-[#e41e3f] flex items-center justify-center shrink-0"
+                                aria-label={`Delete ${s.stopId}`}
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* Desktop table */}
+                        <div className="hidden sm:block overflow-x-auto">
+                          <table className="w-full text-left text-xs border-collapse">
+                            <thead>
+                              <tr className="bg-[#f1f4f7] dark:bg-[#142029] border-b border-[#dee3e9] dark:border-[#22303c] text-[#5d6c7b]">
+                                <th className="px-4 py-3 font-bold">#</th>
+                                <th className="px-4 py-3 font-bold">Stop ID</th>
+                                <th className="px-4 py-3 font-bold">Name</th>
+                                <th className="px-4 py-3 font-bold">Coordinates</th>
+                                <th className="px-4 py-3 font-bold text-right">Action</th>
                               </tr>
-                            ))
-                          )}
-                        </tbody>
-                      </table>
+                            </thead>
+                            <tbody className="divide-y divide-[#dee3e9] dark:divide-[#22303c]">
+                              {stops.map((s) => (
+                                <tr key={s.stopId}>
+                                  <td className="px-4 py-3 font-bold text-[#0064e0] dark:text-[#3b8ef5] tabular-nums">
+                                    {s.sequence}
+                                  </td>
+                                  <td className="px-4 py-3 font-bold">{s.stopId}</td>
+                                  <td className="px-4 py-3 text-[#444950] dark:text-[#9aa8b6]">{s.name_en}</td>
+                                  <td className="px-4 py-3 text-[#8595a4] tabular-nums">
+                                    {Number(s.lat).toFixed(4)}, {Number(s.lng).toFixed(4)}
+                                  </td>
+                                  <td className="px-4 py-3 text-right">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteStop(s.stopId)}
+                                      className="w-9 h-9 inline-flex items-center justify-center rounded-full text-[#8595a4] hover:text-[#e41e3f]"
+                                      aria-label={`Delete ${s.stopId}`}
+                                    >
+                                      <Trash2 size={14} />
+                                    </button>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </>
                     )}
                   </div>
                 </div>
@@ -437,84 +466,130 @@ export default function AdminDashboard() {
             <button
               type="button"
               onClick={() => openUserModal()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0064e0] active:bg-[#0457cb] text-white text-xs font-bold transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-[38px] px-4 py-2 rounded-full bg-[#0064e0] active:bg-[#0457cb] text-white text-xs font-bold transition-colors shrink-0"
             >
               <Plus size={14} />
               <span>Add User</span>
             </button>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="bg-[#f1f4f7] dark:bg-[#142029] text-[#5d6c7b] border-b border-[#dee3e9] dark:border-[#22303c]">
-                  <th className="px-5 py-3.5 font-bold">Username</th>
-                  <th className="px-5 py-3.5 font-bold">Role</th>
-                  <th className="px-5 py-3.5 font-bold hidden sm:table-cell">Assigned Bus</th>
-                  <th className="px-5 py-3.5 font-bold text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#dee3e9] dark:divide-[#22303c]">
-                {usersLoading ? (
-                  <tr>
-                    <td colSpan="4" className="px-5 py-10 text-center text-[#5d6c7b]">
-                      Loading users...
-                    </td>
-                  </tr>
-                ) : users.length === 0 ? (
-                  <tr>
-                    <td colSpan="4" className="px-5 py-10 text-center text-[#5d6c7b]">
-                      No users found.
-                    </td>
-                  </tr>
-                ) : (
-                  users.map((u) => (
-                    <tr key={u._id}>
-                      <td className="px-5 py-3.5 font-bold text-[#0a1317] dark:text-white">
-                        {u.username}
-                      </td>
-                      <td className="px-5 py-3.5">
-                        <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold capitalize ${
-                            u.role === "admin"
-                              ? "bg-[#a121ce] text-white"
-                              : u.role === "operator"
-                              ? "bg-[#0064e0] text-white"
-                              : "bg-[#f1f4f7] dark:bg-[#142029] text-[#1c1e21] dark:text-white"
-                          }`}
-                        >
-                          {u.role === "admin" && <Shield size={11} />}
-                          {u.role === "operator" && <Bus size={11} />}
-                          {u.role}
-                        </span>
-                      </td>
-                      <td className="px-5 py-3.5 text-[#5d6c7b] dark:text-[#9aa8b6] hidden sm:table-cell">
-                        {u.busId || "—"}
-                      </td>
-                      <td className="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
-                        <button
-                          type="button"
-                          onClick={() => openUserModal(u)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#f1f4f7] dark:bg-[#142029] text-[#1c1e21] dark:text-white font-bold"
-                        >
-                          <Pencil size={12} />
-                          <span>Edit</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteUser(u._id)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#e41e3f]/10 text-[#e41e3f] font-bold"
-                        >
-                          <Trash2 size={12} />
-                          <span>Delete</span>
-                        </button>
-                      </td>
+          {usersLoading ? (
+            <div className="px-5 py-10 text-center text-xs text-[#5d6c7b]">Loading users...</div>
+          ) : users.length === 0 ? (
+            <div className="px-5 py-10 text-center text-xs text-[#5d6c7b]">No users found.</div>
+          ) : (
+            <>
+              {/* Mobile stacked user cards (prevents table horizontal overflow on 360px) */}
+              <div className="sm:hidden divide-y divide-[#dee3e9] dark:divide-[#22303c]">
+                {users.map((u) => (
+                  <div key={u._id} className="p-4 flex flex-col gap-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-[#0a1317] dark:text-white truncate">
+                          {u.username}
+                        </div>
+                        {u.busId && (
+                          <div className="text-xs text-[#5d6c7b] dark:text-[#9aa8b6] mt-0.5">
+                            Bus: {u.busId}
+                          </div>
+                        )}
+                      </div>
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold capitalize shrink-0 ${
+                          u.role === "admin"
+                            ? "bg-[#a121ce] text-white"
+                            : u.role === "operator"
+                            ? "bg-[#0064e0] text-white"
+                            : "bg-[#f1f4f7] dark:bg-[#142029] text-[#1c1e21] dark:text-white"
+                        }`}
+                      >
+                        {u.role === "admin" && <Shield size={11} />}
+                        {u.role === "operator" && <Bus size={11} />}
+                        {u.role}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openUserModal(u)}
+                        className="flex-1 min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-[#f1f4f7] dark:bg-[#142029] text-[#1c1e21] dark:text-white text-xs font-bold"
+                      >
+                        <Pencil size={12} />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteUser(u._id)}
+                        className="flex-1 min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-[#e41e3f]/10 text-[#e41e3f] text-xs font-bold"
+                      >
+                        <Trash2 size={12} />
+                        <span>Delete</span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop table */}
+              <div className="hidden sm:block overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className="bg-[#f1f4f7] dark:bg-[#142029] text-[#5d6c7b] border-b border-[#dee3e9] dark:border-[#22303c]">
+                      <th className="px-5 py-3.5 font-bold">Username</th>
+                      <th className="px-5 py-3.5 font-bold">Role</th>
+                      <th className="px-5 py-3.5 font-bold">Assigned Bus</th>
+                      <th className="px-5 py-3.5 font-bold text-right">Actions</th>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+                  </thead>
+                  <tbody className="divide-y divide-[#dee3e9] dark:divide-[#22303c]">
+                    {users.map((u) => (
+                      <tr key={u._id}>
+                        <td className="px-5 py-3.5 font-bold text-[#0a1317] dark:text-white">
+                          {u.username}
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <span
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold capitalize ${
+                              u.role === "admin"
+                                ? "bg-[#a121ce] text-white"
+                                : u.role === "operator"
+                                ? "bg-[#0064e0] text-white"
+                                : "bg-[#f1f4f7] dark:bg-[#142029] text-[#1c1e21] dark:text-white"
+                            }`}
+                          >
+                            {u.role === "admin" && <Shield size={11} />}
+                            {u.role === "operator" && <Bus size={11} />}
+                            {u.role}
+                          </span>
+                        </td>
+                        <td className="px-5 py-3.5 text-[#5d6c7b] dark:text-[#9aa8b6]">
+                          {u.busId || "—"}
+                        </td>
+                        <td className="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={() => openUserModal(u)}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#f1f4f7] dark:bg-[#142029] text-[#1c1e21] dark:text-white font-bold"
+                          >
+                            <Pencil size={12} />
+                            <span>Edit</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteUser(u._id)}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#e41e3f]/10 text-[#e41e3f] font-bold"
+                          >
+                            <Trash2 size={12} />
+                            <span>Delete</span>
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
 
           <div className="bg-[#f1f4f7] dark:bg-[#142029] px-5 py-3.5 border-t border-[#dee3e9] dark:border-[#22303c] flex justify-between items-center text-xs">
             <span className="text-[#5d6c7b] font-bold">
@@ -525,7 +600,7 @@ export default function AdminDashboard() {
                 type="button"
                 disabled={userPage <= 1}
                 onClick={() => setUserPage((p) => p - 1)}
-                className="px-4 py-1.5 rounded-full bg-white dark:bg-[#111b22] border border-[#ced0d4] dark:border-[#324250] font-bold disabled:opacity-40"
+                className="min-h-[38px] px-4 py-2 rounded-full bg-white dark:bg-[#111b22] border border-[#ced0d4] dark:border-[#324250] font-bold disabled:opacity-40"
               >
                 Prev
               </button>
@@ -533,7 +608,7 @@ export default function AdminDashboard() {
                 type="button"
                 disabled={userPage >= totalPages}
                 onClick={() => setUserPage((p) => p + 1)}
-                className="px-4 py-1.5 rounded-full bg-white dark:bg-[#111b22] border border-[#ced0d4] dark:border-[#324250] font-bold disabled:opacity-40"
+                className="min-h-[38px] px-4 py-2 rounded-full bg-white dark:bg-[#111b22] border border-[#ced0d4] dark:border-[#324250] font-bold disabled:opacity-40"
               >
                 Next
               </button>

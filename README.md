@@ -57,7 +57,7 @@ Designed specifically for **low-connectivity mountain valleys and Tier-2 towns**
 |---|---|
 | **Frontend** | React 19, Vite 7, React Router 7, Tailwind CSS 4, Lucide Icons, i18next (`en`, `hi`, `pa`), `vite-plugin-pwa` |
 | **Backend** | Node.js, Express 5, Socket.IO 4, Mongoose 9 (MongoDB), Zod, `bcrypt`, `jsonwebtoken` (`httpOnly` cookies) |
-| **Low-Connectivity Optimization** | Zero external webfont or map-tile requests, inline SVG emblems, Workbox precaching (12 assets, `~687 KiB` total), `localStorage` route/stop cache, `navigator.connection` network awareness |
+| **Low-Connectivity Optimization** | Zero external webfont or map-tile requests, inline SVG emblems, Workbox precaching (12 assets, `~694 KiB` total), `localStorage` route/stop cache, `navigator.connection` network awareness |
 
 ---
 

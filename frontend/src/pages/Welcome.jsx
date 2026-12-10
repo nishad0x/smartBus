@@ -44,7 +44,7 @@ export default function Welcome() {
   const [openFaq, setOpenFaq] = useState(0);
 
   return (
-    <div className="relative min-h-dvh bg-white dark:bg-[#0a1317] flex flex-col font-sans text-[#1c1e21] dark:text-[#f1f4f7] pb-16 md:pb-0 transition-colors overflow-x-hidden">
+    <div className="relative min-h-dvh bg-white dark:bg-[#0a1317] flex flex-col font-sans text-[#1c1e21] dark:text-[#f1f4f7] pb-[calc(72px+env(safe-area-inset-bottom,0px))] md:pb-0 transition-colors overflow-x-hidden">
       <HimalayanBackdrop variant="hero" />
 
       {/* Top Initiative Strip (promo-banner pattern) */}
@@ -71,9 +71,9 @@ export default function Welcome() {
         themeLabel={theme === "dark" ? "night" : "day"}
       />
 
-      <main className="page-enter relative z-10 flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14 space-y-12 sm:space-y-16">
+      <main className="page-enter relative z-10 flex-1 w-full max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-14 space-y-10 sm:space-y-16">
         {/* Hero Band (32px card, dual-CTA black primary + outlined secondary, full-bleed HRTC photo) */}
-        <section className="bg-white dark:bg-[#111b22] border border-[#dee3e9] dark:border-[#22303c] rounded-[32px] p-6 sm:p-10 lg:p-12">
+        <section className="bg-white dark:bg-[#111b22] border border-[#dee3e9] dark:border-[#22303c] rounded-[24px] sm:rounded-[32px] p-5 sm:p-10 lg:p-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-6 space-y-5">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#31a24c] text-white text-xs font-bold">
@@ -108,10 +108,10 @@ export default function Welcome() {
                 </Link>
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 pt-1 text-xs">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-xs">
                 <Link
                   to="/register"
-                  className="inline-flex items-center gap-1.5 font-bold text-[#0064e0] dark:text-[#3b8ef5] hover:underline"
+                  className="inline-flex items-center gap-1.5 py-2 font-bold text-[#0064e0] dark:text-[#3b8ef5] hover:underline"
                 >
                   <UserPlus size={14} />
                   <span>{t("welcome.registerBtn")}</span>
@@ -119,7 +119,7 @@ export default function Welcome() {
                 <span className="text-[#ced0d4] dark:text-[#324250]">·</span>
                 <Link
                   to="/login"
-                  className="inline-flex items-center gap-1.5 font-bold text-[#5d6c7b] dark:text-[#9aa8b6] hover:text-[#0a1317] dark:hover:text-white"
+                  className="inline-flex items-center gap-1.5 py-2 font-bold text-[#5d6c7b] dark:text-[#9aa8b6] hover:text-[#0a1317] dark:hover:text-white"
                 >
                   <LogIn size={13} />
                   <span>Operator / Staff Sign In</span>
@@ -150,7 +150,7 @@ export default function Welcome() {
                   </div>
                   <Link
                     to="/track?route=HRTC-SML-CHD"
-                    className="px-4 py-1.5 rounded-full bg-[#0064e0] active:bg-[#0457cb] !text-white font-bold text-xs shrink-0 no-underline hover:no-underline"
+                    className="inline-flex items-center justify-center min-h-[36px] px-4 py-2 rounded-full bg-[#0064e0] active:bg-[#0457cb] !text-white font-bold text-xs shrink-0 no-underline hover:no-underline"
                   >
                     Track Route
                   </Link>
