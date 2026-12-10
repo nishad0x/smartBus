@@ -216,11 +216,9 @@ Open `http://localhost:5173` in your browser.
 
 ## Links & Author
 
-- **Design System**: [Figma Prototype](https://www.figma.com/design/HBes82ZYORR1es0prPHoLd/punbus-website-design?node-id=0-1&t=Xs8OiWMqBlkxNjxR-1)
 - **Official HRTC Portal Reference**: [hrtchp.com/hrtc_info](https://www.hrtchp.com/hrtc_info/)
-- **Issues**: [GitHub Issue Tracker](https://github.com/NishadSharma/smartBus/issues)
 
-**Nishad Sharma**  
+**Nishad**  
 School of Computer Science & Engineering  
 Lovely Professional University, Phagwara, Punjab, India
 
