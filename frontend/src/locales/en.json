@@ -20,6 +20,7 @@
   "nav": {
     "track": "Live Track",
     "timetable": "Timetable",
+    "services": "HRTC Info",
     "operator": "Driver Mode",
     "admin": "Control",
     "account": "Account",

@@ -11,6 +11,7 @@ import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import PublicRoute from "./components/PublicRoute";
 import MainLayout from "./components/MainLayout";
 import Timetable from "./pages/Timetable";
+import HrtcServices from "./pages/HrtcServices";
 
 function PublicTrackRoute() {
   const { user, role } = useAuth();
@@ -31,6 +32,7 @@ export default function App() {
           <Route path="/welcome" element={<Welcome />} />
           <Route path="/track" element={<PublicTrackRoute />} />
           <Route path="/timetable" element={<Timetable />} />
+          <Route path="/services" element={<HrtcServices />} />
           <Route path="/login" element={<PublicRoute restricted={true}><Login /></PublicRoute>} />
           <Route path="/register" element={<PublicRoute restricted={true}><Register /></PublicRoute>} />
 

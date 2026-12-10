@@ -17,6 +17,7 @@ import {
   Shield,
   Bus,
   Phone,
+  LifeBuoy,
   X
 } from "lucide-react";
 import SmartBusLogo from "./SmartBusLogo";
@@ -136,6 +137,10 @@ export default function GovHeader({
             <CalendarClock size={14} />
             <span>{t("nav.timetable")}</span>
           </NavLink>
+          <NavLink to="/services" className={navLinkClass}>
+            <LifeBuoy size={14} />
+            <span>{t("nav.services")}</span>
+          </NavLink>
           {(role === "operator" || role === "admin") && (
             <NavLink to="/operator" className={navLinkClass}>
               <Bus size={14} />
@@ -212,17 +217,37 @@ export default function GovHeader({
                     </div>
                   ))}
                 </div>
-                <div className="px-4 py-2.5 bg-[#f1f4f7] dark:bg-[#142029] border-t border-[#dee3e9] dark:border-[#25333f] flex items-center justify-between">
-                  <span className="text-[11px] font-medium text-[#5d6c7b] dark:text-[#9aa8b6]">
-                    Transit Helpline
-                  </span>
-                  <a
-                    href="tel:1073"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0064e0] dark:text-[#3b8ef5] hover:underline"
+                <div className="px-4 py-3 bg-[#f1f4f7] dark:bg-[#142029] border-t border-[#dee3e9] dark:border-[#25333f] space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-[#5d6c7b] dark:text-[#9aa8b6]">
+                      HRTC Helpline (HP)
+                    </span>
+                    <a
+                      href="tel:1100"
+                      className="inline-flex items-center gap-1 font-bold text-[#0064e0] dark:text-[#3b8ef5] hover:underline"
+                    >
+                      <Phone size={12} />
+                      <span>1100</span>
+                    </a>
+                  </div>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-[#5d6c7b] dark:text-[#9aa8b6]">
+                      Outside HP (Toll-Free)
+                    </span>
+                    <a
+                      href="tel:18001808185"
+                      className="inline-flex items-center gap-1 font-bold text-[#0064e0] dark:text-[#3b8ef5] hover:underline tabular-nums"
+                    >
+                      <span>1800-180-8185</span>
+                    </a>
+                  </div>
+                  <Link
+                    to="/services"
+                    onClick={() => setNoticesOpen(false)}
+                    className="block text-center pt-1 text-[11px] font-bold text-[#0a1317] dark:text-white hover:underline"
                   >
-                    <Phone size={12} />
-                    <span>{t("app.helpline")}: 1073</span>
-                  </a>
+                    All Bus Stand Numbers & Passes →
+                  </Link>
                 </div>
               </div>
             )}

@@ -9,18 +9,20 @@ import {
   CalendarDays,
   Bus,
   ArrowLeftRight,
-  Navigation
+  Navigation,
+  ExternalLink
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { TIER2_DEMO_ROUTES, TIER2_DEMO_STOPS } from "../utils/api_mock";
+import { HRTC_PORTALS } from "../data/hrtcOfficial";
 
 const QUICK_CORRIDORS = [
   { label: "Shimla ↔ Chandigarh (HRTC)", routeId: "HRTC-SML-CHD", from: "Shimla ISBT Tutikandi", to: "Chandigarh ISBT-43" },
+  { label: "Shimla ↔ Delhi Volvo", routeId: "HRTC-SML-DEL", from: "Shimla ISBT Tutikandi", to: "ISBT Kashmiri Gate Delhi" },
   { label: "Mandi ↔ Chandigarh (HRTC)", routeId: "HRTC-MND-CHD", from: "Mandi Bus Stand", to: "Chandigarh ISBT-43" },
   { label: "Dharamshala ↔ Chandigarh", routeId: "HRTC-DRM-CHD", from: "Dharamshala ISBT", to: "Chandigarh ISBT-43" },
   { label: "Shimla City Loop", routeId: "CITY-SML-1", from: "Tutikandi ISBT", to: "Sanjauli Chowk" },
-  { label: "Patiala ↔ Chandigarh", routeId: "PTL-CHD", from: "Patiala", to: "Chandigarh" },
-  { label: "Chandigarh ↔ Ludhiana", routeId: "CHD-LDH", from: "Chandigarh", to: "Ludhiana" }
+  { label: "Patiala ↔ Chandigarh", routeId: "PTL-CHD", from: "Patiala", to: "Chandigarh" }
 ];
 
 function generateDailyDepartures(route, fromLabel, toLabel) {
@@ -301,14 +303,27 @@ export default function Timetable() {
                     <div className="text-base font-bold text-[#0a1317] dark:text-[#31a24c] tabular-nums">
                       {dep.fare}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/track?route=${encodeURIComponent(dep.routeId)}`)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0064e0] active:bg-[#0457cb] text-white text-xs font-bold transition-colors"
-                    >
-                      <Navigation size={13} />
-                      <span>Track Live</span>
-                    </button>
+                    <div className="flex items-center gap-2">
+                      {dep.routeId.startsWith("HRTC") && (
+                        <a
+                          href={HRTC_PORTALS.onlineBooking}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-3 py-2 rounded-full bg-[#f1f4f7] dark:bg-[#142029] border border-[#ced0d4] dark:border-[#324250] text-[#0a1317] dark:text-white text-xs font-bold no-underline hover:no-underline"
+                        >
+                          <span>Book</span>
+                          <ExternalLink size={11} />
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/track?route=${encodeURIComponent(dep.routeId)}`)}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0064e0] active:bg-[#0457cb] text-white text-xs font-bold transition-colors"
+                      >
+                        <Navigation size={13} />
+                        <span>Track Live</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>

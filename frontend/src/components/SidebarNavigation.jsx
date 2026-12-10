@@ -14,7 +14,8 @@ import {
   BadgeCheck,
   Zap,
   Wifi,
-  WifiOff
+  WifiOff,
+  LifeBuoy
 } from "lucide-react";
 
 export default function SidebarNavigation() {
@@ -36,6 +37,7 @@ export default function SidebarNavigation() {
   const menuItems = [
     { name: t("nav.track"), path: "/track", icon: Navigation },
     { name: t("nav.timetable"), path: "/timetable", icon: CalendarClock },
+    { name: t("nav.services"), path: "/services", icon: LifeBuoy },
     ...(role === "operator" || role === "admin"
       ? [{ name: t("nav.operator"), path: "/operator", icon: Bus }]
       : []),

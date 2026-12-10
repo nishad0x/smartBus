@@ -262,18 +262,18 @@ export default function Welcome() {
             <ShieldCheck size={15} className="text-[#0064e0] dark:text-[#3b8ef5]" />
             <span>smartBus @HimachalPradesh · {t("app.initiative")}</span>
           </div>
-          <div className="flex items-center gap-5 font-bold">
+          <div className="flex flex-wrap items-center gap-5 font-bold">
             <Link to="/track" className="hover:text-[#0a1317] dark:hover:text-white">
               {t("nav.track")}
             </Link>
             <Link to="/timetable" className="hover:text-[#0a1317] dark:hover:text-white">
               {t("nav.timetable")}
             </Link>
-            <Link to="/login" className="hover:text-[#0a1317] dark:hover:text-white">
-              {t("app.login")}
+            <Link to="/services" className="hover:text-[#0a1317] dark:hover:text-white">
+              {t("nav.services")}
             </Link>
-            <a href="tel:1073" className="hover:text-[#0a1317] dark:hover:text-white">
-              Helpline 1073
+            <a href="tel:1100" className="hover:text-[#0a1317] dark:hover:text-white">
+              HRTC Helpline 1100
             </a>
           </div>
         </footer>

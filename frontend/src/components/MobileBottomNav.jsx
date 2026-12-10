@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { Navigation, CalendarClock, Bus, Shield, LogIn } from "lucide-react";
+import { Navigation, CalendarClock, LifeBuoy, Bus, Shield, LogIn } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useTranslation } from "react-i18next";
 
@@ -48,6 +48,21 @@ export default function MobileBottomNav() {
                 <CalendarClock size={18} strokeWidth={isActive ? 2.4 : 2} />
               </span>
               <span>{t("nav.timetable")}</span>
+            </>
+          )}
+        </NavLink>
+
+        <NavLink to="/services" className={tabClass}>
+          {({ isActive }) => (
+            <>
+              <span
+                className={`px-3.5 py-1 rounded-full transition-colors ${
+                  isActive ? "bg-[#f1f4f7] dark:bg-[#142029]" : ""
+                }`}
+              >
+                <LifeBuoy size={18} strokeWidth={isActive ? 2.4 : 2} />
+              </span>
+              <span>{t("nav.services")}</span>
             </>
           )}
         </NavLink>

@@ -14,7 +14,8 @@ import {
   X,
   AlertCircle,
   Star,
-  Users
+  Users,
+  Phone
 } from "lucide-react";
 import GovHeader from "../components/GovHeader";
 import useTheme from "../hooks/useTheme";
@@ -753,6 +754,15 @@ export default function CommuterSearch({ user, role }) {
                 <h2 className="text-lg font-bold text-[#0a1317] dark:text-white mt-0.5 m-0">
                   {selectedStopBoard.name_en || selectedStopBoard.name}
                 </h2>
+                {selectedStopBoard.enquiryPhone && (
+                  <a
+                    href={`tel:${selectedStopBoard.enquiryPhone.replace(/[^0-9+]/g, "")}`}
+                    className="inline-flex items-center gap-1.5 mt-1.5 px-3 py-1 rounded-full bg-[#f1f4f7] dark:bg-[#142029] text-xs font-bold text-[#0064e0] dark:text-[#3b8ef5] no-underline hover:no-underline"
+                  >
+                    <Phone size={12} />
+                    <span>Stand Enquiry: {selectedStopBoard.enquiryPhone}</span>
+                  </a>
+                )}
               </div>
 
               <div className="flex items-center gap-1.5">
