@@ -22,7 +22,7 @@ import { useTranslation } from "react-i18next";
 const FAQS = [
   {
     q: "Does smartBus work in weak-signal mountain valleys or on 2G?",
-    a: "Yes. Once opened, smartBus caches routes, bus stands, and schedules directly on your phone. In Data Saver or offline mode, heavy map tiles pause automatically so timelines and ETAs load instantaneously with minimal data."
+    a: "Yes. Once opened, smartBus caches routes, bus stands, and schedules directly on your phone and uses an ultra-lightweight live timeline instead of heavy map tiles so ETAs load instantaneously with minimal data."
   },
   {
     q: "Do commuters need an account to track HRTC or local buses?",
